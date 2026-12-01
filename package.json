@@ -1,0 +1,26 @@
+{
+  "name": "cookbook-demo",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A family cookbook with no backend of its own: recipes that scale, steps one at a time, kept in the family's Hypersona.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173 --strictPort",
+    "build": "vue-tsc --noEmit && vite build",
+    "preview": "vite preview --port 5173 --strictPort",
+    "shape": "node scripts/shape.mjs"
+  },
+  "dependencies": {
+    "@hypersona-org/sdk": "0.1.0",
+    "@tanstack/db": "1.0.0-rc.1.5",
+    "@tanstack/offline-transactions": "1.2.1",
+    "vue": "^3.5.25"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.2",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.4",
+    "vue-tsc": "^3.1.5"
+  }
+}
