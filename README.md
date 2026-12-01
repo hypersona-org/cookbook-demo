@@ -35,7 +35,7 @@ npm run shape -- --base https://app.hypersona.org --developer laurens --bind
 
 ## How it works
 
-- `OAuthSession` and the `<hypersona-connect>` button handle sign-in and consent (OAuth with PKCE). The app asks for recipes and photos only, and the person decides.
+- `OAuthSession` and the `<hypersona-connect>` button handle sign-in and consent (OAuth with PKCE). The app asks to keep recipes, and only to read and add photos, since photos are a kind Chronicle keeps too. The person decides.
 - `openSync` keeps a copy of the recipes on the device, shows each change at once and stores it in the background, also offline.
 - A photo is posted as its own file with `bearerFetch`, typed as a journal photo; the recipe links to it.
 
