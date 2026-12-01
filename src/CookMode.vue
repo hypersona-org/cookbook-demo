@@ -48,7 +48,7 @@ onUnmounted(() => removeEventListener('keydown', onKey))
         <span>Step {{ at + 1 }} of {{ steps.length }}</span>
       </div>
       <div class="progress" aria-hidden="true"><span v-for="(s, i) in steps" :key="s.position" :class="{ on: i <= at }"></span></div>
-      <Photo v-if="recipe.image" :book="book" :iri="recipe.image" :alt="recipe.name" />
+      <Photo v-if="step.image || recipe.image" :key="step.image ?? recipe.image" :book="book" :iri="step.image ?? recipe.image" :alt="step.image ? `How step ${at + 1} looks` : recipe.name" />
       <span class="byline">{{ recipe.name }}</span>
       <p class="say" aria-live="polite">{{ step.text }}</p>
       <section v-if="needed.length" class="box">
@@ -61,6 +61,10 @@ onUnmounted(() => removeEventListener('keydown', onKey))
           </span>
         </header>
         <ul><li v-for="i in needed" :key="i.position">{{ line(i, factor) }}</li></ul>
+      </section>
+      <section v-if="at === 0 && recipe.utensils?.length" class="box">
+        <header><span>Have ready</span></header>
+        <ul><li v-for="u in ordered(recipe.utensils)" :key="u.position">{{ u.name }}</li></ul>
       </section>
       <p v-if="step.note" class="note" style="margin: 0">{{ step.note }}</p>
       <div class="grow"></div>

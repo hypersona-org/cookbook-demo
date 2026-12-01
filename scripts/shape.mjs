@@ -12,7 +12,7 @@ if (!/^https:\/\//.test(base) || !/^[a-z0-9-]+$/.test(developer ?? '')) {
   process.exit(2)
 }
 
-const VERSION = '1.0.0'
+const VERSION = '1.1.0'
 const turtle = readFileSync('shape/recipes.template.ttl', 'utf8').replaceAll('BASE/shapes/DEV/', `${base}/shapes/${developer}/`)
 writeFileSync('shape/recipes.ttl', turtle)
 console.log(`Wrote shape/recipes.ttl for ${base}/shapes/${developer}/recipes/${VERSION}`)

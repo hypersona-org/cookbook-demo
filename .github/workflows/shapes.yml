@@ -47,7 +47,7 @@ jobs:
       - name: Is the version published
         id: published
         run: |
-          address="$HYPERSONA_BASE_URL/shapes/$SHAPE_DEVELOPER/recipes/1.0.0"
+          address="$HYPERSONA_BASE_URL/shapes/$SHAPE_DEVELOPER/recipes/1.1.0"
           if curl -sf -o /dev/null "$address"; then
             echo "$address is already published. A version never changes, so nothing to check or publish."
             echo "already=true" >> "$GITHUB_OUTPUT"

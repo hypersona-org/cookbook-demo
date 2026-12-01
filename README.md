@@ -21,7 +21,7 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 ## The shape
 
-`shape/recipes.template.ttl` is the `recipes` 1.0.0 package: a `Recipe` (name, servings, minutes, ingredients, steps, categories, source, notes, a photo of the dish and of the card), with `Ingredient` (name, amount, unit, position) and `Step` (text, position, minutes, note) stored inside it. A package's address starts with the Hypersona it is published on, so `npm run shape -- --base <url> --developer <name>` writes `shape/recipes.ttl` for one of them.
+`shape/recipes.template.ttl` is the `recipes` 1.1.0 package: a `Recipe` (name, servings, minutes, ingredients, utensils, steps, categories, source, notes, a photo of the dish and of the card), with `Ingredient` (name, amount, unit, position), `Tool` (a utensil: name, position) and `Step` (text, position, minutes, note, a photo) stored inside it. Version 1.0.0 had no utensils and no step photos. The cookbook still reads 1.0.0 recipes and saves one as 1.1.0 when it is next changed. A package's address starts with the Hypersona it is published on, so `npm run shape -- --base <url> --developer <name>` writes `shape/recipes.ttl` for one of them.
 
 Photos are journal photos (`https://hypersona.org/shapehub/journal/1.0.0#Photo`), so Chronicle shows them too. A package published by a developer cannot define a file kind yet.
 

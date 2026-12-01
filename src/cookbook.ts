@@ -3,14 +3,16 @@
 import { OAuthSession, bearerFetch, createClient } from '@hypersona-org/sdk'
 import { openSync, type Row, type Synced } from '@hypersona-org/sdk/sync'
 import { shallowRef } from 'vue'
-import { recipeShape, type Ingredient, type Recipe, type Step } from './recipe' // generated, see README
+import { recipeShape, type Ingredient, type Recipe, type Step, type Tool } from './recipe' // generated, see README
 
-export type { Ingredient, Recipe, Step }
+export type { Ingredient, Recipe, Step, Tool }
 
 export const BASE = import.meta.env.VITE_HYPERSONA ?? 'https://app.hypersona.org'
 /** Photos are journal photos, so Chronicle shows them too. A user package cannot publish a file kind yet. */
 export const PHOTO = 'https://hypersona.org/shapehub/journal/1.0.0#Photo'
 const CONFORMS_TO = 'http://purl.org/dc/terms/conformsTo'
+/** Recipes stored before utensils and step photos. The cookbook reads them, and saves them as the current version. */
+export const EARLIER = [recipeShape.iri.replace('/1.1.0#', '/1.0.0#')]
 
 export const session = new OAuthSession({
   issuer: BASE,
@@ -20,7 +22,7 @@ export const session = new OAuthSession({
   // Recipes are the cookbook's own. Photos are a kind Chronicle keeps too, so the cookbook only reads and adds them.
   // The consent page shows one purpose for the whole request, so the server refuses two different ones: name it once.
   access: [
-    { datatypes: [recipeShape.iri], actions: ['read', 'create', 'modify', 'delete'], purpose: 'Keep the family recipes, with photos of the dishes and the recipe cards, in your own Hypersona' },
+    { datatypes: [recipeShape.iri, ...EARLIER], actions: ['read', 'create', 'modify', 'delete'], purpose: 'Keep the family recipes, with photos of the dishes and the recipe cards, in your own Hypersona' },
     { datatypes: [PHOTO], actions: ['read', 'create'] },
   ],
 })
@@ -48,7 +50,7 @@ export async function open(onLost: () => void): Promise<Cookbook | undefined> {
 
   const client = createClient({ base: BASE, persona: decodeURIComponent(persona), auth: session })
   const authorized = bearerFetch(session, BASE)
-  const recipes = openSync(client, recipeShape, { container: 'Recipes', onAuthRequired: onLost })
+  const recipes = openSync(client, recipeShape, { container: 'Recipes', alsoReads: EARLIER, onAuthRequired: onLost })
   const rows = shallowRef<Row<Recipe>[]>([])
   const pending = shallowRef(0)
   const refresh = () => {
@@ -214,12 +216,29 @@ export function parseIngredient(text: string, position: number): Ingredient {
   return { name: rest || text.trim(), position, ...(number > 0 ? { amount: number } : {}), ...(unit ? { unit } : {}) }
 }
 
+/** Reads an amount as a cook types it: "2", "1,5", "½" or "1½". Answers undefined for anything else. */
+export function parseAmount(text: string): number | undefined {
+  const vulgar: Record<string, number> = { '¼': 0.25, '⅓': 1 / 3, '½': 0.5, '⅔': 2 / 3, '¾': 0.75 }
+  const match = /^(\d+(?:[.,]\d+)?)?\s*([¼⅓½⅔¾])?$/.exec(text.trim())
+  if (!match || (!match[1] && !match[2])) return undefined
+  const value = (match[1] ? Number(match[1].replace(',', '.')) : 0) + (match[2] ? vulgar[match[2]] : 0)
+  return value > 0 ? value : undefined
+}
+
+/** The kinds the family's recipes already use, most used first, for the add form's suggestions. */
+export function kindsUsed(recipes: Recipe[]): string[] {
+  const counts = new Map<string, number>()
+  for (const kind of recipes.flatMap((r) => r.categories ?? [])) counts.set(kind, (counts.get(kind) ?? 0) + 1)
+  return [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([kind]) => kind)
+}
+
 /** Three synthetic recipes for an empty cookbook, so a first look is not a blank page. */
 export const SAMPLES: Recipe[] = [
   {
     name: 'Chicken and leek pie', servings: 6, minutes: 75, source: "Oma Jeanne's card", categories: ['Weeknight'],
     ingredients: ['2 chicken legs', '3 leeks, in rings', '40 g butter', '40 g flour', '500 ml chicken stock',
       '½ lemon, zest and juice', '1 sheet puff pastry', '1 egg, to brush'].map((t, i) => parseIngredient(t, i + 1)),
+    utensils: ['Large pot', 'Pie dish, 24 cm', 'Pastry brush'].map((name, i) => ({ name, position: i + 1 })),
     steps: [
       'Simmer the chicken legs in the stock for 30 minutes. Lift them out and pull the meat from the bones.',
       'Soften the leeks in the butter over low heat, about 10 minutes.',
