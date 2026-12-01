@@ -1,3 +1,44 @@
 # Family cookbook
 
-A family cookbook with no backend of its own, on [Hypersona](https://hypersona.org). The app arrives in its first pull request.
+A family cookbook with no backend of its own, on [Hypersona](https://hypersona.org). The recipes live in the family's own Hypersona, typed by a `recipes` shape package, so any app or agent the family allows can read them too.
+
+- **Ingredients that scale.** Change the servings and every amount follows, in the fractions a cook writes (½, ¼).
+- **Steps one at a time.** Cook mode shows one step, the ingredients it needs, and keeps the screen on.
+- **"What do you have?"** Type what is in the fridge, such as `leeks, chicken, half a lemon`, and see which recipes use it.
+- **Where each recipe came from.** Who wrote it, and a photo of the handwritten card it was read from.
+- **Agents help.** Give Claude, connected to Hypersona, a photo of a recipe card and say "Add this to my cookbook". It reads the card and stores the recipe with the shape. Ask it "What can I make with leeks?" and it answers from your own recipes.
+
+It runs at https://hypersona-org.github.io/cookbook-demo/ against the production Hypersona.
+
+## Run it
+
+You need Node 22 or later and an account on [app.hypersona.org](https://app.hypersona.org).
+
+1. `git clone https://github.com/hypersona-org/cookbook-demo && cd cookbook-demo && npm install`
+2. Register the app in the Developer area at `https://app.hypersona.org/admin/developer`: **Register an app**, **Hypersona hosts the client ID document**, redirect URI `http://localhost:5173/`.
+3. `echo "VITE_CLIENT_ID=<the client ID it shows>" > .env`
+4. `npm run dev`, open `http://localhost:5173/` and press **Connect with Hypersona**. With an empty cookbook, **Add three sample recipes** gives you something to cook.
+
+## The shape
+
+`shape/recipes.template.ttl` is the `recipes` 1.0.0 package: a `Recipe` (name, servings, minutes, ingredients, steps, categories, source, notes, a photo of the dish and of the card), with `Ingredient` (name, amount, unit, position) and `Step` (text, position, minutes, note) stored inside it. A package's address starts with the Hypersona it is published on, so `npm run shape -- --base <url> --developer <name>` writes `shape/recipes.ttl` for one of them.
+
+Photos are journal photos (`https://hypersona.org/shapehub/journal/1.0.0#Photo`), so Chronicle shows them too. A package published by a developer cannot define a file kind yet.
+
+`.github/workflows/shapes.yml` checks the package on every pull request and publishes it from `main` to staging and production, with the publish credentials in the repository secrets. A published version never changes: to change the shape, raise the version.
+
+`src/recipe.ts` is generated from what production serves for the package, never written by hand:
+
+```shell
+npm run shape -- --base https://app.hypersona.org --developer laurens --bind
+```
+
+## How it works
+
+- `OAuthSession` and the `<hypersona-connect>` button handle sign-in and consent (OAuth with PKCE). The app asks to keep recipes, and only to read and add photos, since photos are a kind Chronicle keeps too. The person decides.
+- `openSync` keeps a copy of the recipes on the device, shows each change at once and stores it in the background, also offline.
+- A photo is posted as its own file with `bearerFetch`, typed as a journal photo; the recipe links to it.
+
+## Licence
+
+Apache-2.0. Synthetic recipes only in examples.
