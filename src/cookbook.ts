@@ -18,9 +18,10 @@ export const session = new OAuthSession({
   redirectUri: new URL(import.meta.env.BASE_URL, location.origin).href, // "/" locally, "/cookbook-demo/" on Pages
   store: localStorage,
   // Recipes are the cookbook's own. Photos are a kind Chronicle keeps too, so the cookbook only reads and adds them.
+  // The consent page shows one purpose for the whole request, so the server refuses two different ones: name it once.
   access: [
-    { datatypes: [recipeShape.iri], actions: ['read', 'create', 'modify', 'delete'], purpose: 'Keep the family recipes in your own Hypersona' },
-    { datatypes: [PHOTO], actions: ['read', 'create'], purpose: 'Show and add photos of the dishes and the recipe cards' },
+    { datatypes: [recipeShape.iri], actions: ['read', 'create', 'modify', 'delete'], purpose: 'Keep the family recipes, with photos of the dishes and the recipe cards, in your own Hypersona' },
+    { datatypes: [PHOTO], actions: ['read', 'create'] },
   ],
 })
 
