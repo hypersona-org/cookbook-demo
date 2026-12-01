@@ -95,6 +95,8 @@ function moveRow<T>(list: T[], from: number, to: number) {
 }
 // The drag follows the pointer on the window, since the row (and its grip) moves in the page while it is dragged.
 const dragging = reactive<{ id?: number }>({})
+let stopDrag: (() => void) | undefined
+onUnmounted(() => stopDrag?.())
 function startDrag<T extends { id: number }>(event: PointerEvent, list: T[], key: string, rowId: number) {
   if (event.button !== 0) return
   event.preventDefault()
@@ -107,10 +109,12 @@ function startDrag<T extends { id: number }>(event: PointerEvent, list: T[], key
   }
   const stop = () => {
     dragging.id = undefined
+    stopDrag = undefined
     removeEventListener('pointermove', follow)
     removeEventListener('pointerup', stop)
     removeEventListener('pointercancel', stop)
   }
+  stopDrag = stop
   addEventListener('pointermove', follow)
   addEventListener('pointerup', stop)
   addEventListener('pointercancel', stop)
@@ -148,7 +152,8 @@ async function save() {
   saving.value = true
   problem.value = ''
   try {
-    // Photos are stored first, as their own files; the recipe links to them.
+    // Photos are stored first, as their own files; the recipe links to them. The cookbook may only read and add
+    // photos, so a photo stored for a recipe that then fails to save stays in the journal, where Chronicle shows it.
     const kept = steps.value.filter((s) => s.text.trim())
     const [image, ...stepImages] = await Promise.all([
       dish.value ? props.book.addPhoto(dish.value) : undefined,
