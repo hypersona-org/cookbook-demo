@@ -21,16 +21,16 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 ## The shape
 
-`shape/recipes.template.ttl` is the `recipes` 1.1.0 package: a `Recipe` (name, servings, minutes, ingredients, utensils, steps, categories, source, notes, a photo of the dish and of the card), with `Ingredient` (name, amount, unit, position), `Tool` (a utensil: name, position) and `Step` (text, position, minutes, note, a photo) stored inside it. Version 1.0.0 had no utensils and no step photos. The cookbook still reads 1.0.0 recipes and saves one as 1.1.0 when it is next changed. A package's address starts with the Hypersona it is published on, so `npm run shape -- --base <url> --developer <name>` writes `shape/recipes.ttl` for one of them.
+`hypersona.json` names the `recipes` 1.1.0 package this app owns, and `shape/recipes.ttl` holds its shapes, written with relative IRIs (`<#Recipe>`, terms `<../recipes#>`) so the same file publishes to any Hypersona: a `Recipe` (name, servings, minutes, ingredients, utensils, steps, categories, source, notes, a photo of the dish and of the card), with `Ingredient` (name, amount, unit, position), `Tool` (a utensil: name, position) and `Step` (text, position, minutes, note, a photo) stored inside it. Version 1.0.0 had no utensils and no step photos. The cookbook still reads 1.0.0 recipes and saves one as 1.1.0 when it is next changed. `npx hypersona shapes build --base <url>` prints the package as it is sent there.
 
 Photos are journal photos (`https://hypersona.org/shapehub/journal/1.0.0#Photo`), so Chronicle shows them too. A package published by a developer cannot define a file kind yet.
 
-`.github/workflows/shapes.yml` checks the package on every pull request and publishes it from `main` to staging and production, with the publish credentials in the repository secrets. A published version never changes: to change the shape, raise the version.
+`.github/workflows/shapes.yml` checks the package on production for every pull request and change on `main`, and saves it on staging as a draft (`hypersona shapes publish --draft`), which only the developer's own account can use. A tag `v*` releases it: `hypersona shapes release` on staging and `hypersona shapes publish` on production, then checks that `src/recipe.ts` matches what production serves. The publish credentials are in the repository secrets. A published version never changes: to change the shape, raise the version.
 
-`src/recipe.ts` is generated from what production serves for the package, never written by hand:
+`src/recipe.ts` is the typed binding generated from what production serves for the package, never written by hand:
 
 ```shell
-npm run shape -- --base https://app.hypersona.org --developer laurens --bind
+npm run kinds   # hypersona shapes pull
 ```
 
 ## How it works

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://hypersona.org/schemas/hypersona.json/v1.json",
+  "manifestVersion": 1,
+  "developer": "laurens",
+  "publish": {
+    "name": "recipes",
+    "version": "1.1.0",
+    "title": "Recipes",
+    "description": "Recipes a family keeps: ingredients that scale with servings, the utensils to have ready, steps one at a time with a photo where it helps, and where each recipe came from.",
+    "icon": "recipes",
+    "files": ["shape/recipes.ttl"]
+  },
+  "generate": {
+    "folder": "src",
+    "kinds": { "recipe": "recipes/Recipe" }
+  }
+}

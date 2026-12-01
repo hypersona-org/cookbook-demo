@@ -2,16 +2,9 @@
 @prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema: <https://schema.org/> .
-@prefix rc:     <https://app.hypersona.org/shapes/laurens/recipes#> .
-@prefix :       <https://app.hypersona.org/shapes/laurens/recipes/1.1.0#> .
-
-<https://app.hypersona.org/shapes/laurens/recipes> a hsd:Package ;
-    hsd:slug "recipes" ;
-    hsd:packageVersion "1.1.0" ;
-    rdfs:label "Recipes" ;
-    rdfs:comment "Recipes a family keeps: ingredients that scale with servings, the utensils to have ready, steps one at a time with a photo where it helps, and where each recipe came from." ;
-    hsd:icon "recipes" ;
-    hsd:contains :Recipe, :Ingredient, :Tool, :Step .
+# Terms stay in the package's vocabulary across versions, so 1.0.0 and 1.1.0 data read the same.
+@prefix rc:     <../recipes#> .
+@prefix :       <#> .
 
 :Recipe a hsd:Shape ;
     hsd:name "Recipe" ;
