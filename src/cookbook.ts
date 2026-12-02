@@ -9,10 +9,10 @@ export type { Ingredient, Recipe, Step, Tool }
 
 export const BASE = import.meta.env.VITE_HYPERSONA ?? 'https://app.hypersona.org'
 /** Photos are journal photos, so Chronicle shows them too. A user package cannot publish a file kind yet. */
-export const PHOTO = 'https://hypersona.org/shapehub/journal/1.0.0#Photo'
+export const PHOTO = 'https://hypersona.org/shapehub/journal@1.0.0#Photo'
 const CONFORMS_TO = 'http://purl.org/dc/terms/conformsTo'
 /** Recipes stored before utensils and step photos. The cookbook reads them, and saves them as the current version. */
-export const EARLIER = [recipeShape.iri.replace('/1.1.0#', '/1.0.0#')]
+export const EARLIER = [recipeShape.iri.replace('@1.1.0#', '@1.0.0#')]
 
 export const session = new OAuthSession({
   issuer: BASE,
