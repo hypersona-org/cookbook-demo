@@ -44,11 +44,15 @@ const remove = () => {
           </div>
         </header>
         <ul><li v-for="i in ordered(recipe.ingredients)" :key="i.position">{{ line(i, factor) }}</li></ul>
+        <template v-if="recipe.utensils?.length">
+          <h3 class="ready">Have ready</h3>
+          <ul><li v-for="u in ordered(recipe.utensils)" :key="u.position">{{ u.name }}</li></ul>
+        </template>
       </section>
       <section aria-labelledby="steps">
         <h2 id="steps">Steps</h2>
         <ol class="steps">
-          <li v-for="s in steps" :key="s.position"><span class="n">{{ s.position }}</span><span>{{ s.text }}</span></li>
+          <li v-for="s in steps" :key="s.position"><span class="n">{{ s.position }}</span><span>{{ s.text }}<Photo v-if="s.image" class="step-shot" :book="book" :iri="s.image" :alt="`How step ${s.position} looks`" /></span></li>
         </ol>
         <p v-for="n in notes" :key="n" class="note">{{ n }}</p>
       </section>

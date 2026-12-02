@@ -2,23 +2,16 @@
 @prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema: <https://schema.org/> .
-@prefix rc:     <https://app.hypersona.org/shapes/laurens/recipes#> .
-@prefix :       <https://app.hypersona.org/shapes/laurens/recipes/1.0.0#> .
-
-<https://app.hypersona.org/shapes/laurens/recipes> a hsd:Package ;
-    hsd:slug "recipes" ;
-    hsd:packageVersion "1.0.0" ;
-    rdfs:label "Recipes" ;
-    rdfs:comment "Recipes a family keeps: ingredients that scale with servings, steps one at a time, and where each recipe came from." ;
-    hsd:icon "recipes" ;
-    hsd:contains :Recipe, :Ingredient, :Step .
+# Terms stay in the package's vocabulary across versions, so 1.0.0 and 1.1.0 data read the same.
+@prefix rc:     <../recipes#> .
+@prefix :       <#> .
 
 :Recipe a hsd:Shape ;
     hsd:name "Recipe" ;
     rdfs:label "Recipe" ;
     hsd:targetClass schema:Recipe ;
     hsd:property :Recipe-name, :Recipe-description, :Recipe-servings, :Recipe-totalTime, :Recipe-ingredient,
-        :Recipe-step, :Recipe-category, :Recipe-source, :Recipe-image, :Recipe-card, :Recipe-note, :Recipe-dateCreated .
+        :Recipe-tool, :Recipe-step, :Recipe-category, :Recipe-source, :Recipe-image, :Recipe-card, :Recipe-note, :Recipe-dateCreated .
 
 :Recipe-name a hsd:Property ; rdfs:label "name" ; hsd:path schema:name ; hsd:datatype xsd:string ;
     hsd:minCount 1 ; hsd:maxCount 1 ; hsd:minLength 1 .
@@ -29,6 +22,7 @@
 :Recipe-totalTime a hsd:Property ; rdfs:label "minutes" ; hsd:path rc:minutes ; hsd:datatype xsd:integer ;
     hsd:maxCount 1 .
 :Recipe-ingredient a hsd:Property ; rdfs:label "ingredients" ; hsd:path rc:ingredient ; hsd:nodeShape :Ingredient .
+:Recipe-tool a hsd:Property ; rdfs:label "utensils" ; hsd:path schema:tool ; hsd:nodeShape :Tool .
 :Recipe-step a hsd:Property ; rdfs:label "steps" ; hsd:path rc:step ; hsd:nodeShape :Step .
 :Recipe-category a hsd:Property ; rdfs:label "categories" ; hsd:path schema:recipeCategory ; hsd:datatype xsd:string .
 :Recipe-source a hsd:Property ; rdfs:label "source" ; hsd:path rc:source ; hsd:datatype xsd:string ; hsd:maxCount 1 .
@@ -52,15 +46,26 @@
 :Ingredient-position a hsd:Property ; rdfs:label "position" ; hsd:path schema:position ; hsd:datatype xsd:integer ;
     hsd:minCount 1 ; hsd:maxCount 1 .
 
+:Tool a hsd:Shape ;
+    hsd:name "Tool" ;
+    rdfs:label "Utensil" ;
+    hsd:targetClass schema:HowToTool ;
+    hsd:property :Tool-name, :Tool-position .
+:Tool-name a hsd:Property ; rdfs:label "name" ; hsd:path schema:name ; hsd:datatype xsd:string ;
+    hsd:minCount 1 ; hsd:maxCount 1 ; hsd:minLength 1 .
+:Tool-position a hsd:Property ; rdfs:label "position" ; hsd:path schema:position ; hsd:datatype xsd:integer ;
+    hsd:minCount 1 ; hsd:maxCount 1 .
+
 :Step a hsd:Shape ;
     hsd:name "Step" ;
     rdfs:label "Step" ;
     hsd:targetClass schema:HowToStep ;
-    hsd:property :Step-text, :Step-position, :Step-minutes, :Step-note .
+    hsd:property :Step-text, :Step-position, :Step-minutes, :Step-note, :Step-image .
 :Step-text a hsd:Property ; rdfs:label "text" ; hsd:path schema:text ; hsd:datatype xsd:string ;
     hsd:minCount 1 ; hsd:maxCount 1 ; hsd:minLength 1 .
 :Step-position a hsd:Property ; rdfs:label "position" ; hsd:path schema:position ; hsd:datatype xsd:integer ;
     hsd:minCount 1 ; hsd:maxCount 1 .
 :Step-minutes a hsd:Property ; rdfs:label "minutes" ; hsd:path rc:minutes ; hsd:datatype xsd:integer ; hsd:maxCount 1 .
 :Step-note a hsd:Property ; rdfs:label "note" ; hsd:path rc:note ; hsd:datatype xsd:string ; hsd:maxCount 1 .
-
+# A photo of how the step should look, a journal Photo file like the dish photo.
+:Step-image a hsd:Property ; rdfs:label "image" ; hsd:path schema:image ; hsd:uri true ; hsd:maxCount 1 .

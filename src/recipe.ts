@@ -10,11 +10,17 @@ export interface Ingredient {
   position: number
 }
 
+export interface Tool {
+  name: string
+  position: number
+}
+
 export interface Step {
   text: string
   position: number
   minutes?: number
   note?: string
+  image?: string
 }
 
 export interface Recipe {
@@ -23,6 +29,7 @@ export interface Recipe {
   servings: number
   minutes?: number
   ingredients?: Ingredient[]
+  utensils?: Tool[]
   steps?: Step[]
   categories?: string[]
   source?: string
@@ -33,9 +40,9 @@ export interface Recipe {
 }
 
 export const recipeShape: ShapeBinding<Recipe> = {
-  package: { slug: "recipes", version: "1.0.0" },
+  package: { slug: "recipes", version: "1.1.0" },
   name: "Recipe",
-  iri: "https://app.hypersona.org/shapes/laurens/recipes/1.0.0#Recipe",
+  iri: "https://app.hypersona.org/shapes/laurens/recipes/1.1.0#Recipe",
   targetClass: "https://schema.org/Recipe",
   properties: {
     name: {"iri":"https://schema.org/name","kind":"string","required":true,"minLength":1},
@@ -43,7 +50,8 @@ export const recipeShape: ShapeBinding<Recipe> = {
     servings: {"iri":"https://schema.org/recipeYield","kind":"integer","required":true},
     minutes: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#minutes","kind":"integer","required":false},
     ingredients: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#ingredient","kind":"node","required":false,"many":true,"properties":{"name":{"iri":"https://schema.org/name","kind":"string","required":true},"amount":{"iri":"https://app.hypersona.org/shapes/laurens/recipes#amount","kind":"number","required":false},"unit":{"iri":"https://app.hypersona.org/shapes/laurens/recipes#unit","kind":"string","required":false},"position":{"iri":"https://schema.org/position","kind":"integer","required":true}}},
-    steps: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#step","kind":"node","required":false,"many":true,"properties":{"text":{"iri":"https://schema.org/text","kind":"string","required":true},"position":{"iri":"https://schema.org/position","kind":"integer","required":true},"minutes":{"iri":"https://app.hypersona.org/shapes/laurens/recipes#minutes","kind":"integer","required":false},"note":{"iri":"https://app.hypersona.org/shapes/laurens/recipes#note","kind":"string","required":false}}},
+    utensils: {"iri":"https://schema.org/tool","kind":"node","required":false,"many":true,"properties":{"name":{"iri":"https://schema.org/name","kind":"string","required":true},"position":{"iri":"https://schema.org/position","kind":"integer","required":true}}},
+    steps: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#step","kind":"node","required":false,"many":true,"properties":{"text":{"iri":"https://schema.org/text","kind":"string","required":true},"position":{"iri":"https://schema.org/position","kind":"integer","required":true},"minutes":{"iri":"https://app.hypersona.org/shapes/laurens/recipes#minutes","kind":"integer","required":false},"note":{"iri":"https://app.hypersona.org/shapes/laurens/recipes#note","kind":"string","required":false},"image":{"iri":"https://schema.org/image","kind":"iri","required":false}}},
     categories: {"iri":"https://schema.org/recipeCategory","kind":"string","required":false,"many":true},
     source: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#source","kind":"string","required":false},
     image: {"iri":"https://schema.org/image","kind":"iri","required":false},
