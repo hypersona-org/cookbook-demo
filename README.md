@@ -25,7 +25,7 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 Photos are journal photos (`https://hypersona.org/shapehub/journal/1.0.0#Photo`), so Chronicle shows them too. A package published by a developer cannot define a file kind yet.
 
-`.github/workflows/shapes.yml` checks the package on production for every pull request and change on `main`, and saves it on staging as a draft (`hypersona shapes publish --draft`), which only the developer's own account can use. A tag `v*` releases it: `hypersona shapes release` on staging and `hypersona shapes publish` on production, then checks that `src/recipe.ts` matches what production serves. The publish credentials are in the repository secrets. A published version never changes: to change the shape, raise the version.
+`.github/workflows/shapes.yml` checks the package on staging and production for every pull request. Every change on `main` saves it as a draft on both (`hypersona shapes publish --draft`), which only the developer's own account can use, so you try the app against the draft before anyone else can use it. A tag `v*` releases the tested draft on both (`hypersona shapes release`), then checks that `src/recipe.ts` matches what production serves. The publish credentials are in the repository secrets. A published version never changes: to change the shape, raise the version.
 
 `src/recipe.ts` is the typed binding generated from what production serves for the package, never written by hand:
 
