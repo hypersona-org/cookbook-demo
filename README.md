@@ -23,7 +23,7 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 `hypersona.json` names the `recipes` 1.1.0 package this app owns, and `shape/recipes.ttl` holds its shapes, written with relative IRIs (`<#Recipe>`, terms `<../recipes#>`) so the same file publishes to any Hypersona: a `Recipe` (name, servings, minutes, ingredients, utensils, steps, categories, source, notes, a photo of the dish and of the card), with `Ingredient` (name, amount, unit, position), `Tool` (a utensil: name, position) and `Step` (text, position, minutes, note, a photo) stored inside it. Version 1.0.0 had no utensils and no step photos. The cookbook still reads 1.0.0 recipes and saves one as 1.1.0 when it is next changed. `npx hypersona shapes build --base <url>` prints the package as it is sent there.
 
-Photos are journal photos (`https://hypersona.org/shapehub/journal/1.0.0#Photo`), so Chronicle shows them too. A package published by a developer cannot define a file kind yet.
+Photos are journal photos (`https://hypersona.org/shapehub/journal@1.0.0#Photo`), so Chronicle shows them too. A package published by a developer cannot define a file kind yet.
 
 `.github/workflows/shapes.yml` checks the package on staging and production for every pull request. Every change on `main` saves it as a draft on both (`hypersona shapes publish --draft`), which only the developer's own account can use, so you try the app against the draft before anyone else can use it. A tag `v*` releases the tested draft on both (`hypersona shapes release`), then checks that `src/recipe.ts` matches what production serves. The publish credentials are in the repository secrets. A published version never changes: to change the shape, raise the version.
 

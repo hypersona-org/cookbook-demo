@@ -42,7 +42,7 @@ export interface Recipe {
 export const recipeShape: ShapeBinding<Recipe> = {
   package: { slug: "recipes", version: "1.1.0" },
   name: "Recipe",
-  iri: "https://app.hypersona.org/shapes/laurens/recipes/1.1.0#Recipe",
+  iri: "https://app.hypersona.org/shapes/laurens/recipes@1.1.0#Recipe",
   targetClass: "https://schema.org/Recipe",
   properties: {
     name: {"iri":"https://schema.org/name","kind":"string","required":true,"minLength":1},
