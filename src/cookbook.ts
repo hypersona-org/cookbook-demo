@@ -14,10 +14,13 @@ const CONFORMS_TO = 'http://purl.org/dc/terms/conformsTo'
 /** Recipes stored before utensils and step photos. The cookbook reads them, and saves them as the current version. */
 export const EARLIER = [recipeShape.iri.replace('@1.1.0#', '@1.0.0#')]
 
+// Sign-in sends the person back to the app's root. The app's client ID is the address of the client ID document it
+// serves next to it (scripts/client-document.mjs), unless VITE_CLIENT_ID names another, such as a local registration.
+const REDIRECT_URI = new URL(import.meta.env.BASE_URL, location.origin).href // "/" locally, "/cookbook-demo/" on Pages
 export const session = new OAuthSession({
   issuer: BASE,
-  clientId: import.meta.env.VITE_CLIENT_ID,
-  redirectUri: new URL(import.meta.env.BASE_URL, location.origin).href, // "/" locally, "/cookbook-demo/" on Pages
+  clientId: import.meta.env.VITE_CLIENT_ID || new URL('client.json', REDIRECT_URI).href,
+  redirectUri: REDIRECT_URI,
   store: localStorage,
   // Recipes are the cookbook's own. Photos are a kind Chronicle keeps too, so the cookbook only reads and adds them.
   // The consent page shows one purpose for the whole request, so the server refuses two different ones: name it once.
