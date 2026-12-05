@@ -21,6 +21,8 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 3. `echo "VITE_CLIENT_ID=<the client ID it shows>" > .env`
 4. `npm run dev`, open `http://localhost:5173/` and press **Connect with Hypersona**. With an empty cookbook, **Add three sample recipes** gives you something to cook.
 
+`npm run e2e` runs the phone checks in a browser (Playwright, Chromium on a Pixel 7 screen) against the page a person sees before connecting, so it needs no Hypersona. Run `npx playwright install chromium` once first.
+
 ## The shape
 
 `hypersona.json` names the `recipes` 1.1.0 package this app owns, and `shape/recipes.ttl` holds its shapes, written with relative IRIs (`<#Recipe>`, terms `<../recipes#>`) so the same file publishes to any Hypersona: a `Recipe` (name, servings, minutes, ingredients, utensils, steps, categories, source, notes, a photo of the dish and of the card), with `Ingredient` (name, amount, unit, position), `Tool` (a utensil: name, position) and `Step` (text, position, minutes, note, a photo) stored inside it. Version 1.0.0 had no utensils and no step photos. The cookbook still reads 1.0.0 recipes and saves one as 1.1.0 when it is next changed. `npx hypersona shapes build --base <url>` prints the package as it is sent there.
