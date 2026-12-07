@@ -1,11 +1,30 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "b1204122c9b42a0b1923f0c1fa091d3d7969a00b",
+  "separate-pull-requests": true,
   "packages": {
     ".": {
       "release-type": "node",
       "package-name": "cookbook-demo",
       "include-component-in-tag": false,
-      "changelog-path": "CHANGELOG.md"
+      "changelog-path": "CHANGELOG.md",
+      "exclude-paths": [
+        "shape"
+      ]
+    },
+    "shape": {
+      "release-type": "simple",
+      "component": "recipes",
+      "package-name": "recipes",
+      "include-component-in-tag": true,
+      "changelog-path": "CHANGELOG.md",
+      "extra-files": [
+        {
+          "type": "json",
+          "path": "/hypersona.json",
+          "jsonpath": "$.publish.version"
+        }
+      ]
     }
   }
 }
