@@ -31,7 +31,7 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 Photos are journal photos (`https://hypersona.org/shapehub/journal@1.0.0#Photo`), so Chronicle shows them too. A package published by a developer cannot define a file kind yet.
 
-`.github/workflows/shapes.yml` checks the package on staging and production for every pull request. Every change on `main` saves it as a draft on both (`hypersona shapes publish --draft`), which only the developer's own account can use, so you try the app against the draft before anyone else can use it. A tag `v*` releases the tested draft on both (`hypersona shapes release`), then checks that `src/recipe.ts` matches what production serves. The publish credentials are in the repository secrets. A published version never changes: to change the shape, raise the version.
+`.github/workflows/shapes.yml` checks the package on staging and production for every pull request. Every change on `main` saves it as a draft on both (`hypersona shapes publish --draft`), which only the developer's own account can use, so you try the app against the draft before anyone else can use it. Merging the release pull request releases the tested draft on both (`hypersona shapes release`), then checks that `src/recipe.ts` matches what production serves; see [Releases](#releases). The publish credentials are in the repository secrets. A published version never changes: to change the shape, raise the version.
 
 `src/recipe.ts` is the typed binding generated from what production serves for the package, never written by hand:
 
@@ -45,6 +45,16 @@ npm run kinds   # hypersona shapes pull
 - **Install it.** It is a PWA: add it to your home screen or install it from the browser's address bar, and the app opens offline too. `vite-plugin-pwa` writes the manifest and a service worker that caches only the app's own files and its fonts; your data syncs through `openSync`, never through that cache.
 - `openSync` keeps a copy of the recipes on the device, shows each change at once and stores it in the background, also offline.
 - A photo is posted as its own file with `bearerFetch`, typed as a journal photo; the recipe links to it.
+
+## Releases
+
+[release-please](https://github.com/googleapis/release-please) keeps one release pull request open on `main`. It collects the Conventional Commits since the last release: `fix:` raises the patch version, `feat:` the minor version, and `chore:`, `ci:` and `docs:` (Dependabot's `chore(deps):` too) release nothing. The pull request updates `CHANGELOG.md` and the version in `package.json`.
+
+1. Merge your changes to `main`. Pages publishes the app, and a change to the package saves it as a draft on staging and production.
+2. Try the app against the draft with the developer's account.
+3. Merge the release pull request. That tags `vX.Y.Z` and makes the GitHub release, and `.github/workflows/release.yml` then runs Shapes on the tag, which releases the package on both.
+
+The app's version (the tag) and the package's version (`publish.version` in `hypersona.json`) are separate. A release releases the package version the manifest names, and leaves a version that is already published alone, so raise `publish.version` yourself when the kinds change. If the Shapes run of a release fails, choose **Run workflow** on Shapes with the tag as the ref. Do not push `v*` tags by hand, or release-please and the tags drift apart.
 
 ## Licence
 
