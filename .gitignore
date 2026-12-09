@@ -4,3 +4,4 @@ dist
 shape/served
 test-results/
 playwright-report/
+coverage/
