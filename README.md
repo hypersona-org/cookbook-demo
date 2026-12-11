@@ -2,6 +2,8 @@
 
 A family cookbook with no backend of its own, on [Hypersona](https://hypersona.org). The recipes live in the family's own Hypersona, typed by a `recipes` shape package, so any app or agent the family allows can read them too.
 
+![The family cookbook: six recipes with who wrote them, filters and the What do you have? search](docs/screenshot.png)
+
 - **Ingredients that scale.** Change the servings and every amount follows, in the fractions a cook writes (½, ¼).
 - **Steps one at a time.** Cook mode shows one step, the ingredients it needs, and keeps the screen on.
 - **"What do you have?"** Type what is in the fridge, such as `leeks, chicken, half a lemon`, and see which recipes use it.
@@ -47,6 +49,16 @@ npm run kinds   # hypersona shapes pull
 - **Install it.** It is a PWA: add it to your home screen or install it from the browser's address bar, and the app opens offline too. `vite-plugin-pwa` writes the manifest and a service worker that caches only the app's own files and its fonts; your data syncs through `openSync`, never through that cache.
 - `openSync` keeps a copy of the recipes on the device, shows each change at once and stores it in the background, also offline.
 - A photo is posted as its own file with `bearerFetch`, typed as a journal photo; the recipe links to it.
+
+## Make your own
+
+This app is meant to be copied. Your copy keeps the people's data in their own Hypersona, so you still run no backend.
+
+1. **Copy it.** Fork the repository, or clone it and start a new history (`rm -rf .git && git init`). Follow [Run it](#run-it) to run your copy on your machine; it needs its own app registration for `http://localhost:5173/`.
+2. **Pick your kind of data.** It uses the `recipes` package under `shape/`, which is published under the developer name `laurens`: publish yours under your own name before you change it. `npx hypersona search <words>` lists the shapes on [ShapeHub](https://shapehub.org), and `npx hypersona add <package>` adds one to `hypersona.json` and writes its TypeScript binding. When no shape fits, publish your own package under your developer name: see [Publish a shape](https://developer.hypersona.org/shapes/publish/).
+3. **Name it.** Change the name in `clientDocument(...)` in `vite.config.ts`: it is the name people see when they connect.
+4. **Put it online.** Set `PUBLIC_URL` in `.github/workflows/pages.yml` to your app's address. The build serves `client.json` there, and that address is your app's client ID. Register it under **I host my own document** in the Developer area, then ask for a review: until the review, only you can connect to it. See [Register your app](https://developer.hypersona.org/apps/register/).
+Prefer to let a coding agent do it? Give Claude Code, Cursor or Codex the [Hypersona agent skill](https://developer.hypersona.org/agents/skill/) and this repository.
 
 ## Releases
 
