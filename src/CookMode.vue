@@ -25,9 +25,9 @@ const keepAwake = async () => {
     awake.value = false
   }
 }
-const onVisible = () => { if (document.visibilityState === 'visible') keepAwake() }
-onMounted(() => { keepAwake(); document.addEventListener('visibilitychange', onVisible) })
-onUnmounted(() => { lock?.release(); document.removeEventListener('visibilitychange', onVisible) })
+const onVisible = () => { if (document.visibilityState === 'visible') void keepAwake() }
+onMounted(() => { void keepAwake(); document.addEventListener('visibilitychange', onVisible) })
+onUnmounted(() => { void lock?.release(); document.removeEventListener('visibilitychange', onVisible) })
 
 const close = () => { location.hash = `#/recipe/${encodeURIComponent(props.row.key)}` }
 const next = () => (at.value < steps.value.length - 1 ? at.value++ : close())

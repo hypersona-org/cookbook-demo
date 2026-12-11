@@ -63,7 +63,7 @@ export async function open(onLost: () => void): Promise<Cookbook | undefined> {
   recipes.rows.subscribeChanges(refresh)
   recipes.onStatus(refresh)
   addEventListener('online', () => { recipes.retryNow(); refresh() })
-  recipes.ready.then(refresh)
+  void recipes.ready.then(refresh)
 
   const images = new Map<string, Promise<string | undefined>>()
   return {
@@ -134,7 +134,7 @@ export function amount(value: number): string {
   const rest = value - whole
   if (rest < 0.08) return String(whole)
   if (rest > 0.92) return String(whole + 1)
-  const [, sign] = FRACTIONS.reduce((best, f) => (Math.abs(f[0] - rest) < Math.abs(best[0] - rest) ? f : best))
+  const [, sign] = FRACTIONS.reduce((best, f) => (Math.abs(f[0] - rest) < Math.abs(best[0] - rest) ? f : best), FRACTIONS[0]!)
   return whole === 0 ? sign : `${whole}${sign}`
 }
 
