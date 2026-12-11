@@ -14,7 +14,8 @@
     "kinds": "hypersona shapes pull",
     "test:client": "node --test scripts/client-document.check.mjs",
     "coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=scripts/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info scripts/client-document.check.mjs",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "e2e:browsers": "playwright install --with-deps chromium"
   },
   "dependencies": {
     "@hypersona-org/sdk": "0.8.0",

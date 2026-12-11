@@ -83,7 +83,7 @@ async function focusRow(list: string, rowId: number) {
 function add<T extends { id: number }>(list: T[], row: T, key: string, after?: number) {
   const at = after === undefined ? list.length : list.findIndex((r) => r.id === after) + 1
   list.splice(at, 0, row)
-  focusRow(key, row.id)
+  void focusRow(key, row.id)
 }
 function remove<T extends { id: number }>(list: T[], row: T) {
   list.splice(list.indexOf(row), 1)
@@ -124,7 +124,7 @@ function onGripKey<T extends { id: number }>(event: KeyboardEvent, list: T[], ro
   if (event.key === 'ArrowUp') { event.preventDefault(); moveRow(list, at, at - 1) }
   else if (event.key === 'ArrowDown') { event.preventDefault(); moveRow(list, at, at + 1) }
   else return
-  nextTick(() => document.querySelector<HTMLElement>(`[data-list="${key}"] [data-row="${row.id}"] .grip`)?.focus())
+  void nextTick(() => document.querySelector<HTMLElement>(`[data-list="${key}"] [data-row="${row.id}"] .grip`)?.focus())
 }
 
 // Pasting several lines into a row makes a row of each, so a recipe copied from elsewhere goes in at once.
