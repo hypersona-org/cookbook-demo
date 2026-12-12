@@ -114,9 +114,18 @@ export function origin(recipe: Recipe): string | undefined {
 
 /** The person a source names, such as "Oma Jeanne" in "Oma Jeanne's card", for the filters. */
 export function person(recipe: Recipe): string | undefined {
-  const match = /^(?:from\s+)?(.+?)['’]s\b/i.exec(recipe.source?.trim() ?? '')
-  return match?.[1]
+  const source = recipe.source?.trim() ?? ''
+  const from = /^from\s+/i.exec(source)?.[0].length ?? 0
+  // The name runs from after "from" to the first 's (or ’s) that ends a word, on the first line.
+  for (let i = from + 1; i < source.length && source[i - 1] !== '\n'; i++) {
+    if ((source[i] === "'" || source[i] === '’') && (source[i + 1] === 's' || source[i + 1] === 'S') && !WORD.test(source[i + 2] ?? '')) {
+      return source.slice(from, i)
+    }
+  }
+  return undefined
 }
+
+const WORD = /\w/
 
 export function duration(minutes: number | undefined): string | undefined {
   if (!minutes) return undefined
@@ -207,9 +216,13 @@ const UNITS = ['g', 'kg', 'ml', 'cl', 'dl', 'l', 'tsp', 'tbsp', 'cup', 'cups', '
 /** Reads "40 g butter" or "½ lemon, zest and juice" as an ingredient, for the add form. */
 export function parseIngredient(text: string, position: number): Ingredient {
   const vulgar: Record<string, number> = { '¼': 0.25, '⅓': 1 / 3, '½': 0.5, '⅔': 2 / 3, '¾': 0.75 }
-  const match = /^(\d+(?:[.,]\d+)?)?\s*([¼⅓½⅔¾])?\s*(.*)$/.exec(text.trim())!
-  const number = (match[1] ? Number(match[1].replace(',', '.')) : 0) + (match[2] ? vulgar[match[2]] : 0)
-  let rest = match[3]
+  // A number, then a fraction sign, each optional, then the rest: read one after the other, without backtracking.
+  let rest = text.trim()
+  const digits = /^\d+(?:[.,]\d+)?/.exec(rest)?.[0]
+  if (digits) rest = rest.slice(digits.length).trimStart()
+  const fraction = rest[0] !== undefined && Object.hasOwn(vulgar, rest[0]) ? rest[0] : undefined
+  if (fraction) rest = rest.slice(1).trimStart()
+  const number = (digits ? Number(digits.replace(',', '.')) : 0) + (fraction ? vulgar[fraction] : 0)
   let unit: string | undefined
   const first = rest.split(/\s+/)[0]
   if (number > 0 && UNITS.includes(first.toLowerCase())) {

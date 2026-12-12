@@ -23,7 +23,7 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 3. Make a file named `.env` in the project folder that holds one line, `VITE_CLIENT_ID=<the client ID it shows>`. Write it without quotes, and make it in a text editor rather than with `echo` on Windows: the Command Prompt keeps the quotes in the file, Vite then finds no `VITE_CLIENT_ID`, the app sends its own `client.json`, and connecting fails with `invalid_client`.
 4. `npm run dev`, open `http://localhost:5173/` and press **Connect with Hypersona**. With an empty cookbook, **Add three sample recipes** gives you something to cook.
 
-`npm run lint` runs ESLint (typescript-eslint and eslint-plugin-vue) and `npm run typecheck` runs `vue-tsc`; the Pages workflow runs both on every pull request.
+`npm run lint` runs ESLint (typescript-eslint and eslint-plugin-vue), `npm run typecheck` runs `vue-tsc` and `npm test` runs the unit tests (Vitest) of the text helpers in `src/cookbook.ts`; the Pages workflow runs all three on every pull request.
 
 `.github/workflows/sonar.yml` runs SonarQube Cloud on every pull request and every push to `main` (project `hypersona-org_cookbook-demo`, settings in `sonar-project.properties`), with the coverage of `npm run coverage` (the client ID document check). It needs no token in the repository: it signs in with the workflow's own GitHub identity (secretless analysis). Coverage counts the logic modules only: the screens (`.vue`), `src/main.ts` and the SDK wiring in `src/cookbook.ts` are left out.
 
