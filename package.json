@@ -12,6 +12,7 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --port 5173 --strictPort",
     "kinds": "hypersona shapes pull",
+    "test": "vitest run",
     "test:client": "node --test scripts/client-document.check.mjs",
     "coverage": "mkdir -p coverage && node --test --experimental-test-coverage --test-coverage-include=scripts/** --test-reporter=spec --test-reporter-destination=stdout --test-reporter=lcov --test-reporter-destination=coverage/lcov.info scripts/client-document.check.mjs",
     "e2e": "playwright test",
@@ -34,6 +35,7 @@
     "typescript-eslint": "^8.75.0",
     "vite": "^8.4.2",
     "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.4.1"
   }
 }
