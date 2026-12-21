@@ -60,7 +60,9 @@ h2 { font: 600 22px/1.2 var(--serif); margin: 0; }
 .ask svg { color: var(--accent); flex: none; }
 .empty { border: 1px dashed var(--line); border-radius: 14px; padding: 40px; text-align: center; color: var(--muted); display: grid; gap: 12px; justify-items: center; }
 
-.foot { margin-top: 40px; display: flex; gap: 16px; justify-content: space-between; color: var(--muted); font-size: 13px; }
+.empty .first { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+
+.foot { margin-top: 40px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; color: var(--muted); font-size: 13px; }
 .foot [data-tone='wait'] { color: #b45309; }
 
 /* Recipe */
@@ -79,6 +81,7 @@ h2 { font: 600 22px/1.2 var(--serif); margin: 0; }
 .box h3.ready { font: 600 16px/1.2 var(--serif); margin: 22px 0 10px; padding-top: 18px; border-top: 1px solid var(--divider, #f0e7da); }
 .step-shot { width: 220px; height: 140px; object-fit: cover; border-radius: 10px; margin-top: 10px; background: var(--accent-soft); }
 .note { margin-top: 20px; background: var(--green-bg); color: var(--green); border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+.signed-out .note { max-width: 480px; margin: 0 0 16px; background: var(--accent-soft); color: var(--fg); font-size: 14px; }
 
 /* Cook mode */
 .cook { position: fixed; inset: 0; background: var(--bg); overflow: auto; z-index: 10; }
@@ -93,6 +96,7 @@ h2 { font: 600 22px/1.2 var(--serif); margin: 0; }
 .cook .box header { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
 .cook .box ul { gap: 4px; font-size: 16px; }
 .cook .grow { flex: 1; }
+@media (hover: none) { .cook .keys { display: none; } }
 .cook .awake { text-align: center; color: var(--muted); font-size: 12px; }
 .cook .nav { display: grid; grid-template-columns: 1fr 1.65fr; gap: 12px; }
 .cook .nav button { height: 54px; font-size: 16px; }
@@ -204,6 +208,8 @@ textarea.fill { padding: 11px 14px; resize: none; line-height: 1.45; min-height:
   .page { padding: calc(env(safe-area-inset-top) + 28px) 16px 40px; }
   h1 { font-size: 28px; }
   .head .primary, .chips, .ask, .lede { display: none; }
+  .signed-out .lede { display: block; }
+  .signed-out .ask { display: flex; }
   .search { margin-top: 18px; }
   .grid { grid-template-columns: 1fr; gap: 28px; margin-top: 22px; }
   .card { display: grid; grid-template-columns: 64px 1fr; gap: 14px; align-items: center; background: none; border: 0; border-radius: 0; overflow: visible; }

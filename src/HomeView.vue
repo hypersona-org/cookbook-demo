@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import Photo from './Photo.vue'
 import { SAMPLES, duration, haves, origin, person, uses, usesLabel, type Cookbook } from './cookbook'
 
@@ -27,9 +27,15 @@ const shown = computed(() => {
 })
 const count = computed(() => `${shown.value.length} recipe${shown.value.length === 1 ? ' uses' : 's use'} ${have.value.length === 1 ? 'it' : 'them'}`)
 const total = computed(() => `${rows.value.length} recipe${rows.value.length === 1 ? '' : 's'} in your Hypersona.`)
+const offline = ref(!navigator.onLine)
+const online = () => { offline.value = !navigator.onLine }
+onMounted(() => { addEventListener('online', online); addEventListener('offline', online) })
+onUnmounted(() => { removeEventListener('online', online); removeEventListener('offline', online) })
 const state = computed(() => {
   const waiting = props.book.pending.value ?? 0
-  return waiting === 0 ? 'All stored' : `${waiting} change${waiting === 1 ? '' : 's'} waiting to be stored`
+  const changes = `${waiting} change${waiting === 1 ? '' : 's'} waiting`
+  if (offline.value) return waiting === 0 ? 'Offline' : `Offline · ${changes}`
+  return waiting === 0 ? 'All saved' : changes
 })
 
 const open = (key: string) => { location.hash = `#/recipe/${encodeURIComponent(key)}` }
@@ -42,7 +48,7 @@ const disconnect = async () => { await props.book.disconnect(); location.reload(
     <div class="head">
       <div>
         <h1>{{ title }}</h1>
-        <p class="lede">{{ total }} Add one by giving your agent a photo of the card.</p>
+        <p class="lede">{{ total }} Got a card? Give your assistant a photo of it.</p>
       </div>
       <button class="primary" type="button" @click="$emit('add')">Add a recipe</button>
     </div>
@@ -59,8 +65,8 @@ const disconnect = async () => { await props.book.disconnect(); location.reload(
 
     <div v-if="rows.length === 0" class="empty">
       <h2>No recipes yet</h2>
-      <p>Add the first one, or ask your agent to read a recipe card from a photo.</p>
-      <div style="display: flex; gap: 10px">
+      <p>Add the first one, or give your assistant a photo of a recipe card.</p>
+      <div class="first">
         <button class="primary" type="button" @click="$emit('add')">Add a recipe</button>
         <button class="secondary" type="button" @click="samples">Add three sample recipes</button>
       </div>
@@ -83,16 +89,16 @@ const disconnect = async () => { await props.book.disconnect(); location.reload(
       </button>
     </div>
 
-    <button class="primary phone-add" type="button" @click="$emit('add')">Add a recipe</button>
+    <button v-if="rows.length" class="primary phone-add" type="button" @click="$emit('add')">Add a recipe</button>
 
     <div v-if="rows.length" class="ask">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg>
-      <span>Or ask your agent: "I have leeks, chicken and half a lemon. What can I make from my cookbook?" It answers from your own recipes.</span>
+      <span>Or ask your assistant: "I have leeks, chicken and half a lemon. What can I make from my cookbook?" It answers from your own recipes.</span>
     </div>
 
     <footer class="foot">
-      <span :data-tone="(book.pending.value ?? 0) > 0 ? 'wait' : 'ok'">{{ state }}</span>
-      <span><a href="https://github.com/hypersona-org/cookbook-demo">Source on GitHub</a> · <button class="link" type="button" @click="disconnect">Disconnect</button></span>
+      <span :data-tone="offline || (book.pending.value ?? 0) > 0 ? 'wait' : 'ok'">{{ state }}</span>
+      <span>Connected to {{ book.name || 'your Hypersona' }} · <button class="link" type="button" @click="disconnect">Disconnect Cookbook</button> · <a href="https://github.com/hypersona-org/cookbook-demo">Source on GitHub</a></span>
     </footer>
   </main>
 </template>

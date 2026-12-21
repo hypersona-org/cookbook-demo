@@ -1,6 +1,6 @@
 // The family cookbook's data: recipes in the person's own Hypersona, typed by the recipes shape on ShapeHub, and the
 // photos that go with them. There is no backend: the browser talks to Hypersona directly and keeps a copy offline.
-import { OAuthSession, bearerFetch, createClient } from '@hypersona-org/sdk'
+import { OAuthError, OAuthSession, bearerFetch, createClient } from '@hypersona-org/sdk'
 import { openSync, type Row, type Synced } from '@hypersona-org/sdk/sync'
 import { shallowRef } from 'vue'
 import { recipeShape, type Ingredient, type Recipe, type Step, type Tool } from './recipe' // generated, see README
@@ -40,10 +40,15 @@ export interface Cookbook {
   disconnect(): Promise<void>
 }
 
-/** Finishes a sign-in that came back to the page, then opens the cookbook, or answers undefined when not connected. */
-export async function open(onLost: () => void): Promise<Cookbook | undefined> {
+/**
+ * Finishes a sign-in that came back to the page, then opens the cookbook, or answers undefined when not connected.
+ * `say` gets a sentence for the person when the sign-in did not connect.
+ */
+export async function open(onLost: () => void, say: (note: string) => void): Promise<Cookbook | undefined> {
   if (new URLSearchParams(location.search).has('state')) {
-    await session.complete(location.href).catch(() => undefined) // a "no" on the consent screen leaves us signed out
+    await session.complete(location.href).catch((error: unknown) => say(error instanceof OAuthError && error.code === 'access_denied'
+      ? 'Access wasn’t granted. Connect again when you’re ready.' // a "no" on the consent screen leaves us signed out
+      : 'Connecting didn’t work. Try again.'))
     history.replaceState(null, '', location.pathname)
   }
   const connection = session.connection()
@@ -78,7 +83,7 @@ export async function open(onLost: () => void): Promise<Cookbook | undefined> {
       headers.set('Idempotency-Key', `"${crypto.randomUUID()}"`)
       const response = await authorized(connection.storage, { method: 'POST', headers, body: image, cache: 'no-store', credentials: 'omit' })
       const location = response.headers.get('Location')
-      if (!response.ok || location === null) throw new Error(`The photo was not stored (${response.status})`)
+      if (!response.ok || location === null) throw new Error('The photo wasn’t saved. Try again, or add the recipe without it.')
       const iri = new URL(location, connection.storage).href
       images.set(iri, Promise.resolve(URL.createObjectURL(image)))
       return iri
