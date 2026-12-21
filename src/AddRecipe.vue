@@ -146,6 +146,30 @@ function pasteSteps(event: ClipboardEvent, row: StepRow) {
   steps.value.splice(steps.value.indexOf(row), row.text ? 0 : 1, ...lines.map((text) => ({ id: id(), text })))
 }
 
+// Escape, Cancel and the cross ask first once something is filled in, so a long recipe is not lost to one key.
+const started = () => [name.value, source.value, kindDraft.value, ...ingredients.value.map((i) => i.name + i.amount), ...utensils.value.map((u) => u.name), ...steps.value.map((s) => s.text)]
+  .some((text) => text.trim() !== '') || !!minutes.value || !!dish.value || kinds.value.length > 0 || steps.value.some((s) => s.photo)
+const mayLeave = () => !started() || confirm('Close without adding this recipe?')
+function leave() {
+  if (mayLeave()) emit('close')
+}
+// A browser lets a page hold back only the first of its own requests to close a dialog (Escape, or Back on a phone).
+// So Escape is taken here before it becomes one, and a dialog the browser closed anyway opens again on a "no".
+function onKey(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.isComposing) return
+  event.preventDefault()
+  leave()
+}
+function onCancel(event: Event) {
+  if (!event.cancelable) return // the dialog closes whatever happens here: onClosed asks
+  event.preventDefault()
+  leave()
+}
+function onClosed() {
+  if (mayLeave()) emit('close')
+  else dialog.value?.showModal()
+}
+
 async function save() {
   if (!name.value.trim()) return
   addKind()
@@ -191,15 +215,15 @@ async function save() {
 </script>
 
 <template>
-  <dialog ref="dialog" class="add" aria-labelledby="add-title" @close="emit('close')">
+  <dialog ref="dialog" class="add" aria-labelledby="add-title" @keydown="onKey" @cancel.self="onCancel" @close.self="onClosed">
     <form class="sheet" @submit.prevent="save">
       <header class="sheet-head">
         <h2 id="add-title">Add a recipe</h2>
-        <button class="round close" type="button" aria-label="Close" @click="emit('close')"><Icon name="x" /></button>
+        <button class="round close" type="button" aria-label="Close" @click="leave"><Icon name="x" /></button>
       </header>
 
       <div class="sheet-body">
-        <p class="hint"><Icon name="sparkles" />Quicker: give your agent a photo of the card and say "Add this to my cookbook". It fills all of this in.</p>
+        <p class="hint"><Icon name="sparkles" />Quicker: give your assistant a photo of the card and say "Add this to my cookbook".</p>
 
         <div class="basics">
           <div v-if="dishPreview" class="dish">
@@ -240,12 +264,12 @@ async function save() {
         </div>
 
         <section class="part" aria-labelledby="kinds-title">
-          <h3 id="kinds-title"><Icon name="tag" />Kinds</h3>
+          <h3 id="kinds-title"><Icon name="tag" />Categories</h3>
           <div class="fill tags" @click="($event.currentTarget as HTMLElement).querySelector('input')?.focus()">
             <span v-for="k in kinds" :key="k" class="tagchip">{{ k }}
               <button type="button" :aria-label="`Remove ${k}`" @click.stop="kinds = kinds.filter((x) => x !== k)"><Icon name="x" /></button>
             </span>
-            <input v-model="kindDraft" aria-labelledby="kinds-title" placeholder="Add a kind…" @keydown="onKindKey" @blur="addKind()" />
+            <input v-model="kindDraft" aria-labelledby="kinds-title" placeholder="Add a category…" @keydown="onKindKey" @blur="addKind()" />
           </div>
           <div v-if="suggestions.length" class="used">
             <span>Used before</span>
@@ -320,8 +344,8 @@ async function save() {
 
       <footer class="sheet-foot">
         <span>Only the name is needed. The rest can wait.</span>
-        <button class="soft" type="button" @click="emit('close')">Cancel</button>
-        <button class="solid" type="submit" :disabled="saving || !name.trim()">{{ saving ? 'Storing photos…' : 'Add recipe' }}</button>
+        <button class="soft" type="button" @click="leave">Cancel</button>
+        <button class="solid" type="submit" :disabled="saving || !name.trim()">{{ saving ? 'Saving…' : 'Add recipe' }}</button>
       </footer>
     </form>
   </dialog>

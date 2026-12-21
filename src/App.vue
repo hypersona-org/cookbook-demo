@@ -9,15 +9,22 @@ import { open, session, type Cookbook } from './cookbook'
 const book = shallowRef<Cookbook>()
 const opening = ref(true)
 const lost = ref(false)
+const note = ref('')
 const route = ref(location.hash)
 const adding = ref(false)
 addEventListener('hashchange', () => { route.value = location.hash; scrollTo(0, 0) })
 
 onMounted(async () => {
-  book.value = await open(() => { lost.value = true })
+  book.value = await open(() => { lost.value = true; note.value = 'Cookbook lost its connection. Connect again to carry on.' }, (text) => { note.value = text })
   opening.value = false
 })
 
+// The Connect button says itself why connecting failed. Offline the reason is known here, so only this note shows.
+const notConnected = (event: Event) => {
+  if (navigator.onLine) { note.value = ''; return }
+  event.preventDefault()
+  note.value = 'You’re offline. Connect again when you’re back online.'
+}
 const connect = (el: unknown) => { if (el) (el as { session: unknown }).session = session }
 const selected = computed(() => {
   const key = /^#\/(?:recipe|cook)\/([^?]+)/.exec(route.value)?.[1]
@@ -35,19 +42,22 @@ const title = computed(() => {
 <template>
   <main v-if="opening" class="page" aria-busy="true"></main>
 
-  <main v-else-if="!book || lost" class="page">
-    <h1>{{ lost ? 'Connect again' : 'The family cookbook' }}</h1>
+  <main v-else-if="!book || lost" class="page signed-out">
+    <h1>The family cookbook</h1>
     <p class="lede">
-      Recipes that scale with servings, steps one at a time while you cook, and where each one came from. They live in
-      your own Hypersona, not on our server: this app has no backend.
+      Keep the family’s recipes, change how many they serve, and cook one step at a time. The recipes live in your own
+      Hypersona. This app has no server of its own.
     </p>
-    <div style="margin: 28px 0"><hypersona-connect :ref="connect"></hypersona-connect></div>
+    <div style="margin: 28px 0">
+      <p v-if="note" class="note" role="status">{{ note }}</p>
+      <hypersona-connect :ref="connect" @hypersona-connect-error="notConnected"></hypersona-connect>
+    </div>
     <div class="ask">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z" /></svg>
-      <span>Then give your agent a photo of a handwritten recipe card. It reads the card and adds the recipe here, with the
-        card kept beside it.</span>
+      <span>Got a handwritten card? Connect your assistant to Hypersona and give it a photo. It adds the recipe here and
+        keeps the card beside it.</span>
     </div>
-    <footer class="foot"><span>Synthetic recipes only in examples.</span><a href="https://github.com/hypersona-org/cookbook-demo">Source on GitHub</a></footer>
+    <footer class="foot"><a href="https://github.com/hypersona-org/cookbook-demo">Source on GitHub</a></footer>
   </main>
 
   <template v-else>
