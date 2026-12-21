@@ -40,7 +40,12 @@ const state = computed(() => {
 
 const open = (key: string) => { location.hash = `#/recipe/${encodeURIComponent(key)}` }
 const samples = () => SAMPLES.forEach((recipe) => props.book.recipes.insert(recipe))
-const disconnect = async () => { await props.book.disconnect(); location.reload() }
+const disconnect = async () => {
+  const waiting = props.book.pending.value ?? 0
+  if (waiting && !confirm(`${waiting} change${waiting === 1 ? ' is' : 's are'} not saved in your Hypersona yet and will be lost. Disconnect anyway?`)) return
+  await props.book.disconnect()
+  location.reload()
+}
 </script>
 
 <template>
