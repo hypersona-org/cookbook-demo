@@ -19,10 +19,11 @@ onMounted(async () => {
   opening.value = false
 })
 
-const notConnected = () => {
-  note.value = navigator.onLine
-    ? 'Cookbook can’t reach Hypersona right now. Try again in a moment.'
-    : 'You’re offline. Connect again when you’re back online.'
+// The Connect button says itself why connecting failed. Offline the reason is known here, so only this note shows.
+const notConnected = (event: Event) => {
+  if (navigator.onLine) { note.value = ''; return }
+  event.preventDefault()
+  note.value = 'You’re offline. Connect again when you’re back online.'
 }
 const connect = (el: unknown) => { if (el) (el as { session: unknown }).session = session }
 const selected = computed(() => {

@@ -147,10 +147,27 @@ function pasteSteps(event: ClipboardEvent, row: StepRow) {
 }
 
 // Escape, Cancel and the cross ask first once something is filled in, so a long recipe is not lost to one key.
-const started = () => [name.value, source.value, ...ingredients.value.map((i) => i.name + i.amount), ...utensils.value.map((u) => u.name), ...steps.value.map((s) => s.text)]
+const started = () => [name.value, source.value, kindDraft.value, ...ingredients.value.map((i) => i.name + i.amount), ...utensils.value.map((u) => u.name), ...steps.value.map((s) => s.text)]
   .some((text) => text.trim() !== '') || !!minutes.value || !!dish.value || kinds.value.length > 0 || steps.value.some((s) => s.photo)
+const mayLeave = () => !started() || confirm('Close without adding this recipe?')
 function leave() {
-  if (!started() || confirm('Close without adding this recipe?')) emit('close')
+  if (mayLeave()) emit('close')
+}
+// A browser lets a page hold back only the first of its own requests to close a dialog (Escape, or Back on a phone).
+// So Escape is taken here before it becomes one, and a dialog the browser closed anyway opens again on a "no".
+function onKey(event: KeyboardEvent) {
+  if (event.key !== 'Escape' || event.isComposing) return
+  event.preventDefault()
+  leave()
+}
+function onCancel(event: Event) {
+  if (!event.cancelable) return // the dialog closes whatever happens here: onClosed asks
+  event.preventDefault()
+  leave()
+}
+function onClosed() {
+  if (mayLeave()) emit('close')
+  else dialog.value?.showModal()
 }
 
 async function save() {
@@ -198,7 +215,7 @@ async function save() {
 </script>
 
 <template>
-  <dialog ref="dialog" class="add" aria-labelledby="add-title" @cancel.prevent="leave" @close="emit('close')">
+  <dialog ref="dialog" class="add" aria-labelledby="add-title" @keydown="onKey" @cancel.self="onCancel" @close.self="onClosed">
     <form class="sheet" @submit.prevent="save">
       <header class="sheet-head">
         <h2 id="add-title">Add a recipe</h2>
