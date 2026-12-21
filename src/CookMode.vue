@@ -68,7 +68,8 @@ onUnmounted(() => removeEventListener('keydown', onKey))
       </section>
       <p v-if="step.note" class="note" style="margin: 0">{{ step.note }}</p>
       <div class="grow"></div>
-      <p class="awake">{{ awake ? 'Screen stays on while you cook' : 'Tap the arrows or use ← and → to move between steps' }}</p>
+      <p v-if="awake" class="awake">Screen stays on while you cook</p>
+      <p v-else class="awake keys">Use ← and → to move between steps</p>
       <div class="nav">
         <button class="secondary" type="button" :disabled="at === 0" @click="at--">Back</button>
         <button class="primary" type="button" @click="next">{{ at === steps.length - 1 ? 'Done' : 'Next step' }}</button>

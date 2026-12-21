@@ -34,7 +34,7 @@ const remove = () => {
     </div>
 
     <div class="columns">
-      <section class="box" aria-labelledby="ingredients">
+      <section v-if="recipe.ingredients?.length || recipe.utensils?.length" class="box" aria-labelledby="ingredients">
         <header>
           <h2 id="ingredients">Ingredients</h2>
           <div class="stepper">
@@ -49,7 +49,7 @@ const remove = () => {
           <ul><li v-for="u in ordered(recipe.utensils)" :key="u.position">{{ u.name }}</li></ul>
         </template>
       </section>
-      <section aria-labelledby="steps">
+      <section v-if="steps.length || notes.length" aria-labelledby="steps">
         <h2 id="steps">Steps</h2>
         <ol class="steps">
           <li v-for="s in steps" :key="s.position"><span class="n">{{ s.position }}</span><span>{{ s.text }}<Photo v-if="s.image" class="step-shot" :book="book" :iri="s.image" :alt="`How step ${s.position} looks`" /></span></li>
