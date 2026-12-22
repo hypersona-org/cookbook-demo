@@ -8,6 +8,7 @@ A family cookbook with no backend of its own, on [Hypersona](https://hypersona.o
 - **Steps one at a time.** Cook mode shows one step, the ingredients it needs, and keeps the screen on.
 - **"What do you have?"** Type what is in the fridge, such as `leeks, chicken, half a lemon`, and see which recipes use it.
 - **Where each recipe came from.** Who wrote it, and a photo of the handwritten card it was read from.
+- **A card for every recipe.** A recipe without a photo shows its own index card with the first four ingredients, on a colour per category.
 - **Agents help.** Give Claude, connected to Hypersona, a photo of a recipe card and say "Add this to my cookbook". It reads the card and stores the recipe with the shape. Ask it "What can I make with leeks?" and it answers from your own recipes.
 
 It runs at https://hypersona-org.github.io/cookbook-demo/ against the production Hypersona.
@@ -27,7 +28,7 @@ You need Node 22 or later and an account on [app.hypersona.org](https://app.hype
 
 `.github/workflows/sonar.yml` runs SonarQube Cloud on every pull request and every push to `main` (project `hypersona-org_cookbook-demo`, settings in `sonar-project.properties`), with the coverage of `npm run coverage` (the client ID document check). It needs no token in the repository: it signs in with the workflow's own GitHub identity (secretless analysis). Coverage counts the logic modules only: the screens (`.vue`), `src/main.ts` and the SDK wiring in `src/cookbook.ts` are left out.
 
-`npm run e2e` runs the phone checks in a browser (Playwright, Chromium on a Pixel 7 screen) against the page a person sees before connecting, so it needs no Hypersona. Run `npx playwright install chromium` once first.
+`npm run e2e` runs the phone checks in a browser (Playwright, Chromium on a Pixel 7 screen) against the page a person sees before connecting, and against the home page and the Add a recipe dialog on their own (`e2e/*.html`), so it needs no Hypersona. Run `npx playwright install chromium` once first.
 
 ## The shape
 

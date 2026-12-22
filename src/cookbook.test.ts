@@ -7,7 +7,7 @@ vi.hoisted(() => {
   Object.assign(globalThis, { location: { origin: 'https://cookbook.test' }, localStorage: storage })
 })
 
-const { amount, parseIngredient, person } = await import('./cookbook')
+const { SAMPLES, amount, firstLines, papers, parseIngredient, person } = await import('./cookbook')
 
 describe('person', () => {
   const of = (source: string) => person({ source } as Parameters<typeof person>[0])
@@ -40,5 +40,26 @@ describe('amount', () => {
   it('writes the closest kitchen fraction', () => {
     expect(amount(0.5)).toBe('½')
     expect(amount(2)).toBe('2')
+  })
+})
+
+describe('the card of a recipe without a photo', () => {
+  const recipe = (over: object) => ({ name: 'Soup', servings: 4, ...over }) as Parameters<typeof firstLines>[0]
+  it('shows the first four ingredients in order, without how they are cut', () => {
+    expect(firstLines(SAMPLES[0])).toEqual(['2 chicken legs', '3 leeks', '40 g butter', '40 g flour'])
+    expect(firstLines(recipe({ ingredients: [parseIngredient('salt', 2), parseIngredient('1 l stock', 1)] }))).toEqual(['1 l stock', 'salt'])
+    expect(firstLines(recipe({}))).toEqual([])
+  })
+  it('gives a category one colour, whatever order the recipes are in', () => {
+    const [pie, soup, bake] = ['Weeknight', 'Soups', 'Baking'].map((kind) => recipe({ categories: [kind, 'Family'] }))
+    const of = papers([pie, soup, bake])
+    expect([pie, soup, bake].map(of)).toEqual(['butter', 'sage', 'peach'])
+    expect([pie, soup, bake].map(papers([bake, soup, pie, pie]))).toEqual(['butter', 'sage', 'peach'])
+    expect(of(recipe({}))).toBe('plain')
+    expect(of(recipe({ categories: [] }))).toBe('plain')
+  })
+  it('starts the colours again after the fourth category', () => {
+    const five = ['A', 'B', 'C', 'D', 'E'].map((kind) => recipe({ categories: [kind] }))
+    expect(five.map(papers(five))).toEqual(['peach', 'sage', 'butter', 'plum', 'peach'])
   })
 })
