@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.2.0](https://github.com/hypersona-org/cookbook-demo/compare/v1.1.1...v1.2.0) (2026-12-22)
+
+
+### Features
+
+* **home:** show a recipe without a photo as its own card ([#51](https://github.com/hypersona-org/cookbook-demo/issues/51)) ([769f136](https://github.com/hypersona-org/cookbook-demo/commit/769f1365779b9761a70c221ccd5d146ac5fad23c))
+
+
+### Bug Fixes
+
+* **ui:** keep a half-filled recipe, explain the app on a phone ([#49](https://github.com/hypersona-org/cookbook-demo/issues/49)) ([ac6d351](https://github.com/hypersona-org/cookbook-demo/commit/ac6d351eed6f5935db8a103a518bf18cb5e0658e))
+
 ## [1.1.1](https://github.com/hypersona-org/cookbook-demo/compare/v1.1.0...v1.1.1) (2026-12-16)
 
 
