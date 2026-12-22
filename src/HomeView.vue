@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue'
+import IndexCard from './IndexCard.vue'
 import Photo from './Photo.vue'
-import { SAMPLES, duration, haves, origin, person, uses, usesLabel, type Cookbook } from './cookbook'
+import { SAMPLES, duration, haves, origin, papers, person, uses, usesLabel, type Cookbook } from './cookbook'
 
 const props = defineProps<{ book: Cookbook, title: string }>()
 defineEmits<{ add: [] }>()
@@ -37,6 +38,8 @@ const state = computed(() => {
   if (offline.value) return waiting === 0 ? 'Offline' : `Offline · ${changes}`
   return waiting === 0 ? 'All saved' : changes
 })
+
+const paper = computed(() => papers(rows.value.map((r) => r.data)))
 
 const open = (key: string) => { location.hash = `#/recipe/${encodeURIComponent(key)}` }
 const samples = () => SAMPLES.forEach((recipe) => props.book.recipes.insert(recipe))
@@ -80,7 +83,11 @@ const disconnect = async () => {
 
     <div class="grid">
       <button v-for="{ row, used } in shown" :key="row.key" class="card" type="button" @click="open(row.key)">
-        <Photo class="photo" :book="book" :iri="row.data.image" :alt="row.data.name" :letter="row.data.name[0]" />
+        <Photo class="photo" :book="book" :iri="row.data.image" :alt="row.data.name">
+          <template #default="{ loading }">
+            <IndexCard class="photo" :recipe="row.data" :paper="paper(row.data)" :blank="loading" />
+          </template>
+        </Photo>
         <div class="body">
           <span v-if="usesLabel(used, have.length)" class="tag">{{ usesLabel(used, have.length) }}</span>
           <h2>{{ row.data.name }}</h2>

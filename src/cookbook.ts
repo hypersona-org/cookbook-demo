@@ -166,6 +166,19 @@ export function line(ingredient: Ingredient, factor: number): string {
 export const ordered = <T extends { position: number }>(items: T[] | undefined): T[] =>
   [...(items ?? [])].sort((a, b) => a.position - b.position)
 
+/** The first lines of a recipe's card: "3 leeks", without how they are cut ("3 leeks, in rings"). */
+export function firstLines(recipe: Recipe, most = 4): string[] {
+  return ordered(recipe.ingredients).slice(0, most).map((i) => line({ ...i, name: i.name.split(',')[0].trim() || i.name }, 1))
+}
+
+const PAPERS = ['peach', 'sage', 'butter', 'plum']
+
+/** The colour of each recipe's card: one per category, by the recipe's first category, and plain without one. */
+export function papers(recipes: Recipe[]): (recipe: Recipe) => string {
+  const shelf = [...new Set(recipes.flatMap((r) => r.categories?.slice(0, 1) ?? []))].sort((a, b) => a.localeCompare(b))
+  return ({ categories }) => (categories?.length ? PAPERS[shelf.indexOf(categories[0]) % PAPERS.length] : 'plain')
+}
+
 /** The main word of an ingredient, "leek" for "3 leeks, in rings", to find it in a step or a search. */
 function stem(word: string): string {
   return word.toLowerCase().replace(/(oes|es|s)$/, (end) => (end === 'oes' ? 'o' : ''))

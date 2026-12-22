@@ -200,6 +200,31 @@ textarea.fill { padding: 11px 14px; resize: none; line-height: 1.45; min-height:
 .problem { background: var(--accent-soft); color: var(--accent); margin: 0; }
 .add button:focus-visible, .add .suggest:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* The recipe's own card, where it has no photo */
+.index { --paper: #f1eadf; --ink-line: #7a6a58; position: relative; overflow: hidden; }
+.card .index { background: var(--paper); }
+.index.peach { --paper: #f6e6dc; --ink-line: #b4441c; }
+.index.sage { --paper: #e3eadb; --ink-line: #4b6643; }
+.index.butter { --paper: #f6e8c6; --ink-line: #946200; }
+.index.plum { --paper: #efdfe2; --ink-line: #8a3a50; }
+.index .paper {
+  --head: 12px; --row: 28px;
+  position: absolute; inset: 22px 22px -12px; padding: 13px 16px 0; background-color: #fffefb; border-radius: 6px 6px 0 0;
+  box-shadow: 0 1px 2px rgb(43 33 24 / 0.1), 0 10px 24px rgb(43 33 24 / 0.09); transform: rotate(-1.2deg);
+  background-image:
+    linear-gradient(transparent var(--head), color-mix(in srgb, var(--ink-line) 55%, transparent) var(--head) calc(var(--head) + 1px), transparent calc(var(--head) + 1px)),
+    repeating-linear-gradient(transparent 0 calc(var(--row) - 1px), #ece3d5 calc(var(--row) - 1px) var(--row));
+  background-position: 0 0, 0 calc(var(--head) + 1px); background-repeat: no-repeat, repeat;
+}
+.card:nth-child(even) .paper { transform: rotate(1deg); }
+.index .written { display: block; height: 28px; font: italic 400 15px/30px var(--serif); color: #5a4636; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.index .letter { display: none; place-items: center; position: absolute; inset: 30px 0 0; font: italic 500 44px/1 var(--serif); color: var(--ink-line); }
+.index.bare .letter { display: grid; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .index .paper { transition: transform 0.2s; }
+  .card:hover .paper { transform: translateY(-4px); }
+}
+
 /* Phone */
 @media (max-width: 900px) {
   .grid { grid-template-columns: repeat(2, 1fr); }
@@ -220,6 +245,9 @@ textarea.fill { padding: 11px 14px; resize: none; line-height: 1.45; min-height:
   .card h2 { font-size: 17px; }
   .card .byline, .card .meta { display: none; }
   .card .short { display: block; color: var(--muted); font-size: 13px; }
+  .index .paper { --head: 7px; --row: 10px; inset: 9px 9px -4px; padding: 0; border-radius: 3px 3px 0 0; }
+  .index .written { display: none; }
+  .index .letter { display: grid; inset: 14px 0 0; font-size: 26px; }
   .phone-add { display: block; width: 100%; margin-top: 28px; padding: 14px 18px; }
   .foot { flex-direction: column; align-items: center; text-align: center; text-wrap: balance; }
   .hero { height: 200px; }
