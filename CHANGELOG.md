@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.1](https://github.com/hypersona-org/cookbook-demo/compare/v1.2.0...v1.2.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** move to @hypersona-org/sdk 0.14.0, so offline changes in a second tab are kept ([#52](https://github.com/hypersona-org/cookbook-demo/issues/52)) ([1e2c87a](https://github.com/hypersona-org/cookbook-demo/commit/1e2c87a1c0794109348fbed25589bafefb2ce18a))
+* **deps:** move to @hypersona-org/sdk 0.15.0, so connecting again keeps the persona ([#56](https://github.com/hypersona-org/cookbook-demo/issues/56)) ([d066354](https://github.com/hypersona-org/cookbook-demo/commit/d066354ff5cf7a37d4552b30149fcf98dd3b12a7))
+
 ## [1.2.0](https://github.com/hypersona-org/cookbook-demo/compare/v1.1.1...v1.2.0) (2026-12-22)
 
 
