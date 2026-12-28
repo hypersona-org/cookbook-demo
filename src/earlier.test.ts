@@ -37,7 +37,8 @@ test('durations read as minutes', () => {
   expect(minutesOf('P1DT2H')).toBe(1560)
   expect(minutesOf('P1W')).toBe(10080)
   expect(minutesOf('PT90S')).toBe(2)
-  for (const none of [undefined, '', 'an hour', 'P1M', 'P1Y', 'PT']) expect(minutesOf(none)).toBeUndefined()
+  expect(minutesOf('PT1.5H')).toBe(90)
+  for (const none of [undefined, '', 'an hour', 'P1M', 'P1Y', 'PT', 'PT1.2.3H']) expect(minutesOf(none)).toBeUndefined()
 })
 
 test('a recipe moves when it is stored, settled and holds nothing the copy would lose', () => {

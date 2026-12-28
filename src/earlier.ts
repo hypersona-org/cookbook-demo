@@ -11,9 +11,10 @@ const MINUTES: Record<string, number> = { W: 7 * 24 * 60, D: 24 * 60, H: 60, M: 
 export function minutesOf(time: string | undefined): number | undefined {
   const [date, clock = ''] = (time ?? '').split('T')
   if (!date.startsWith('P') || /[YM]/.test(date)) return undefined
-  const parts = [...`${date.slice(1)}${clock}`.matchAll(/(\d+(?:\.\d+)?)([WDHMS])/g)]
+  const parts = [...`${date.slice(1)}${clock}`.matchAll(/([\d.]{1,12})([WDHMS])/g)]
   if (parts.length === 0) return undefined
-  return Math.round(parts.reduce((sum, [, count, unit]) => sum + Number(count) * MINUTES[unit], 0))
+  const minutes = Math.round(parts.reduce((sum, [, count, unit]) => sum + Number(count) * MINUTES[unit], 0))
+  return Number.isNaN(minutes) ? undefined : minutes
 }
 
 /** The minutes a person typed, as the duration a recipe keeps: "PT75M" for 75. */
