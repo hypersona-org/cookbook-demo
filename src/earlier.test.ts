@@ -4,7 +4,7 @@ import { asShared, canMove, minutesOf, moveAll, nameAndNote, timeOf, type Earlie
 import type { Recipe } from './recipe'
 
 const pie: CookbookRecipe = {
-  name: 'Leek pie', description: 'For Sunday', servings: 6, minutes: 75, source: 'Oma Rita', categories: ['Dinner'], notes: 'Better the next day.',
+  name: 'Leek pie', description: 'For Sunday', servings: 6, minutes: 75, source: 'Oma Rita', categories: ['Dinner'], notes: ['Better the next day.'],
   ingredients: [{ name: 'leeks, in rings', amount: 3, position: 1 }, { name: 'butter', amount: 40, unit: 'g', position: 2 }],
   utensils: [{ name: 'pie dish', position: 1 }],
   steps: [{ text: 'Fry the leeks.', minutes: 10, note: 'Slowly.', image: 'https://a.example/step', position: 1 }, { text: 'Bake.', position: 2 }],
@@ -14,7 +14,7 @@ const pie: CookbookRecipe = {
 describe('a recipe of the earlier kind as the shared Recipe', () => {
   test('keeps everything it says', () => {
     expect(asShared(pie)).toEqual({
-      name: 'Leek pie', description: 'For Sunday', servings: 6, totalTime: 'PT75M', source: 'Oma Rita', categories: ['Dinner'], notes: 'Better the next day.',
+      name: 'Leek pie', description: 'For Sunday', servings: 6, totalTime: 'PT75M', source: 'Oma Rita', categories: ['Dinner'], notes: ['Better the next day.'],
       ingredients: [{ name: 'leeks', note: 'in rings', amount: 3, position: 1 }, { name: 'butter', amount: 40, unit: 'g', position: 2 }],
       utensils: [{ name: 'pie dish', position: 1 }],
       steps: [{ text: 'Fry the leeks.', time: 'PT10M', note: 'Slowly.', image: 'https://a.example/step', position: 1 }, { text: 'Bake.', position: 2 }],
