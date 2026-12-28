@@ -1,18 +1,20 @@
-// The family cookbook's data: recipes in the person's own Hypersona, typed by the recipes shape on ShapeHub, and the
-// photos that go with them. There is no backend: the browser talks to Hypersona directly and keeps a copy offline.
-import { OAuthError, OAuthSession, bearerFetch, createClient } from '@hypersona-org/sdk'
+// The family cookbook's data: recipes in the person's own Hypersona, typed by the shared Recipe shape on ShapeHub, and
+// the photos that go with them. There is no backend: the browser talks to Hypersona directly and keeps a copy offline.
+import { LwsError, OAuthError, OAuthSession, bearerFetch, createClient, kindOf, type Client } from '@hypersona-org/sdk'
 import { openSync, type Row, type Synced } from '@hypersona-org/sdk/sync'
-import { shallowRef } from 'vue'
-import { recipeShape, type Ingredient, type Recipe, type Step, type Tool } from './recipe' // generated, see README
+import { shallowRef, type ShallowRef } from 'vue'
+import { recipeShape as cookbookShape } from './cookbookRecipe' // generated, see README
+import { asShared, canMove, minutesOf, moveAll, nameAndNote, timeOf } from './earlier'
+import { recipeShape, type Ingredient, type Recipe, type Step } from './recipe' // generated, see README
 
-export type { Ingredient, Recipe, Step, Tool }
+export type { Ingredient, Recipe, Step }
 
 export const BASE = import.meta.env.VITE_HYPERSONA ?? 'https://app.hypersona.org'
-/** Photos are journal photos, so Chronicle shows them too. A user package cannot publish a file kind yet. */
+/** Photos are journal photos, so Chronicle shows them too. */
 export const PHOTO = 'https://hypersona.org/shapehub/journal@1.0.0#Photo'
 const CONFORMS_TO = 'http://purl.org/dc/terms/conformsTo'
-/** Recipes stored before utensils and step photos. The cookbook reads them, and saves them as the current version. */
-export const EARLIER = [recipeShape.iri.replace('@1.1.0#', '@1.0.0#')]
+/** The cookbook's own kind, which it saved recipes as before: read, and moved to the shared one when the person asks. */
+const EARLIER = [cookbookShape.iri, cookbookShape.iri.replace('@1.1.0#', '@1.0.0#')]
 
 // Sign-in sends the person back to the app's root. The app's client ID is the address of the client ID document it
 // serves next to it (scripts/client-document.mjs), unless VITE_CLIENT_ID names another, such as a local registration.
@@ -22,22 +24,58 @@ export const session = new OAuthSession({
   clientId: import.meta.env.VITE_CLIENT_ID || new URL('client.json', REDIRECT_URI).href,
   redirectUri: REDIRECT_URI,
   store: localStorage,
-  // Recipes are the cookbook's own. Photos are a kind Chronicle keeps too, so the cookbook only reads and adds them.
+  // The shared Recipe first, then the cookbook's own earlier kind, asked for as it always was, so that a connection from
+  // before is asked about the new kind only. Photos are a kind Chronicle keeps too: the cookbook only reads and adds them.
   // The consent page shows one purpose for the whole request, so the server refuses two different ones: name it once.
   access: [
-    { datatypes: [recipeShape.iri, ...EARLIER], actions: ['read', 'create', 'modify', 'delete'], purpose: 'Keep the family recipes, with photos of the dishes and the recipe cards, in your own Hypersona' },
+    { datatypes: [recipeShape.iri], actions: ['read', 'create', 'delete'] },
+    { datatypes: EARLIER, actions: ['read', 'create', 'modify', 'delete'], purpose: 'Keep the family recipes, with photos of the dishes and the recipe cards, in your own Hypersona' },
     { datatypes: [PHOTO], actions: ['read', 'create'] },
   ],
 })
 
+/**
+ * Whether the connection gives the shared Recipe. `ask`: it was made before the cookbook used it, or the person turned
+ * it off. `unknown`: not known yet on this device, which needs the network once.
+ */
+export type Access = 'given' | 'ask' | 'unknown'
+
+/** A move under way or over: how many of `of` recipes are done, and whether it stopped early. */
+export interface Moving { done: number, of: number, stopped?: boolean }
+
 export interface Cookbook {
   name: string
-  recipes: Synced<Recipe>
-  rows: ReturnType<typeof shallowRef<Row<Recipe>[]>>
-  pending: ReturnType<typeof shallowRef<number>>
+  /** Every recipe, of either kind, as the shared Recipe. */
+  rows: ShallowRef<Row<Recipe>[]>
+  pending: ShallowRef<number>
+  access: ShallowRef<Access>
+  /** How many recipes of the earlier kind can move. */
+  movable: ShallowRef<number>
+  moving: ShallowRef<Moving | undefined>
+  add(recipe: Recipe): Row<Recipe>
+  remove(key: string): void
+  /** The key a recipe has now: one added here is keyed by its address once it is stored. */
+  currentKey(key: string): string
+  /** Sends the person to Hypersona to allow the shared Recipe. */
+  ask(): Promise<void>
+  /** Copies every recipe of the earlier kind to the shared one, and deletes each once its copy is stored. */
+  move(): Promise<void>
   addPhoto(image: Blob): Promise<string>
   image(iri: string | undefined): Promise<string | undefined>
   disconnect(): Promise<void>
+}
+
+/** Whether the connection gives this kind to read. Hypersona answers "not found" for a kind it does not give. */
+async function gives(client: Client, shape: string): Promise<boolean> {
+  const { search } = await client.lws.storage(client.base, client.persona)
+  if (!search) return true
+  try {
+    await client.lws.search(search, { [CONFORMS_TO]: [kindOf(shape)] })
+    return true
+  } catch (error) {
+    if (error instanceof LwsError && (error.status === 403 || error.status === 404)) return false
+    throw error
+  }
 }
 
 /**
@@ -58,33 +96,109 @@ export async function open(onLost: () => void, say: (note: string) => void): Pro
 
   const client = createClient({ base: BASE, persona: decodeURIComponent(persona), auth: session })
   const authorized = bearerFetch(session, BASE)
-  const recipes = openSync(client, recipeShape, { container: 'Recipes', alsoReads: EARLIER, onAuthRequired: onLost })
+  // The earlier recipes are read wherever they are, so no folder is made for a kind nothing new is saved as.
+  const earlier = openSync(client, cookbookShape, { container: 'Recipes', alsoReads: EARLIER, anywhere: true, onAuthRequired: onLost })
+  let shared: Synced<Recipe> | undefined
+  // Copies the move stored that the shared recipes do not show yet.
+  const landed = new Map<string, Row<Recipe>>()
+
   const rows = shallowRef<Row<Recipe>[]>([])
   const pending = shallowRef(0)
+  const movable = shallowRef(0)
+  const moving = shallowRef<Moving>()
+  const access = shallowRef<Access>('unknown')
+  const mine = () => earlier.rows.toArray.filter((row) => canMove(row, earlier.status(row.key)))
   const refresh = () => {
-    rows.value = [...recipes.rows.toArray].sort((a, b) => a.data.name.localeCompare(b.data.name))
-    pending.value = recipes.pending()
+    const now = shared?.rows.toArray ?? []
+    now.forEach((row) => landed.delete(row.resource ?? ''))
+    rows.value = [...now, ...landed.values(), ...earlier.rows.toArray.map((row) => ({ key: row.key, data: asShared(row.data) }))]
+      .sort((a, b) => a.data.name.localeCompare(b.data.name))
+    pending.value = earlier.pending() + (shared?.pending() ?? 0)
+    movable.value = mine().length
   }
-  recipes.rows.subscribeChanges(refresh)
-  recipes.onStatus(refresh)
-  addEventListener('online', () => { recipes.retryNow(); refresh() })
-  void recipes.ready.then(refresh)
+  const watch = (sync: { rows: { subscribeChanges(listener: () => void): unknown }, onStatus(listener: () => void): unknown, ready: Promise<void> }) => {
+    sync.rows.subscribeChanges(refresh)
+    sync.onStatus(refresh)
+    void sync.ready.catch(() => undefined).then(refresh)
+  }
+  watch(earlier)
+
+  // The shared recipes open once the connection gives them, which this device remembers so that it opens offline too.
+  // Their folder is the one Hypersona keeps for the kind. The title is for a server without one, and differs from the
+  // earlier folder's: a recipe of the earlier kind in it would be read as a shared one, without its ingredients.
+  const openShared = () => openSync(client, recipeShape, { container: 'Shared recipes', onAuthRequired: onLost })
+  const remembered = `cookbook:shared-recipes ${connection.storage}`
+  const allow = (given: boolean) => {
+    access.value = given ? 'given' : 'ask'
+    if (given) {
+      localStorage.setItem(remembered, 'yes')
+      if (!shared) watch(shared = openShared())
+    } else localStorage.removeItem(remembered)
+    refresh()
+  }
+  const check = () => gives(client, recipeShape.iri).then(allow, (error: unknown) => {
+    if (error instanceof LwsError && error.status === 401) onLost()
+  })
+  if (localStorage.getItem(remembered)) allow(true)
+  void check()
+  addEventListener('online', () => { earlier.retryNow(); shared?.retryNow(); void check(); refresh() })
 
   const images = new Map<string, Promise<string | undefined>>()
   return {
     name: connection.name ?? '',
-    recipes,
     rows,
     pending,
+    access,
+    movable,
+    moving,
+    add(recipe) {
+      if (!shared) throw new Error('Allow Cookbook to add recipes first.')
+      return shared.insert(recipe)
+    },
+    remove(key) {
+      if (earlier.rows.has(earlier.currentKey(key))) earlier.remove(key)
+      else shared?.remove(key)
+    },
+    currentKey(key) {
+      const now = shared?.currentKey(key) ?? key
+      return now === key ? earlier.currentKey(key) : now
+    },
+    async ask() {
+      location.assign((await session.start()).href)
+    },
+    async move() {
+      const all = mine()
+      if (!shared || all.length === 0 || (moving.value && !moving.value.stopped)) return
+      moving.value = { done: 0, of: all.length }
+      try {
+        const kept = await client.shape(recipeShape, { container: 'Shared recipes' })
+        await moveAll(all, {
+          copy: async (recipe, once) => (await kept.create(recipe, { idempotencyKey: once })).resource,
+          copied: (address, recipe) => {
+            landed.set(address, { key: address, resource: address, data: recipe })
+            moving.value = { done: moving.value!.done + 1, of: all.length }
+          },
+          remove: (key) => earlier.remove(key),
+        })
+        moving.value = undefined
+      } catch (error) {
+        if (error instanceof LwsError && error.status === 401) onLost()
+        moving.value = { ...moving.value!, stopped: true }
+      }
+      await shared.refresh().catch(() => undefined)
+      refresh()
+    },
     /** Stores a photo as its own file in the persona, typed as a journal photo, and answers its address. */
     async addPhoto(image: Blob) {
       const headers = new Headers({ 'Content-Type': image.type || 'image/jpeg' })
       headers.append('Link', `<${PHOTO}>; rel="${CONFORMS_TO}"`)
       headers.set('Idempotency-Key', `"${crypto.randomUUID()}"`)
-      const response = await authorized(connection.storage, { method: 'POST', headers, body: image, cache: 'no-store', credentials: 'omit' })
+      // A new file goes to the root of the person's storage, which Hypersona names in the storage's own description.
+      const { root } = await client.lws.storage(client.base, client.persona)
+      const response = await authorized(root, { method: 'POST', headers, body: image, cache: 'no-store', credentials: 'omit' })
       const location = response.headers.get('Location')
       if (!response.ok || location === null) throw new Error('The photo wasn’t saved. Try again, or add the recipe without it.')
-      const iri = new URL(location, connection.storage).href
+      const iri = new URL(location, root).href
       images.set(iri, Promise.resolve(URL.createObjectURL(image)))
       return iri
     },
@@ -102,7 +216,9 @@ export async function open(onLost: () => void, say: (note: string) => void): Pro
       return url
     },
     async disconnect() {
-      await recipes.disconnect()
+      localStorage.removeItem(remembered)
+      // Also when the shared recipes were not open: another tab may have kept a copy of them.
+      await Promise.all([earlier.disconnect(), (shared ?? openShared()).disconnect()])
       session.disconnect()
     },
   }
@@ -115,6 +231,13 @@ export function origin(recipe: Recipe): string | undefined {
   const source = recipe.source?.trim()
   if (!source) return undefined
   return /^(added|from)\b/i.test(source) ? source[0].toUpperCase() + source.slice(1) : `From ${source}`
+}
+
+/** The photos of the card a recipe was read from, and the web pages it was taken from. */
+export function origins(recipe: Recipe): { photos: string[], pages: { address: string, site: string }[] } {
+  const all = recipe.basedOn ?? []
+  const pages = all.filter((iri) => /^https?:/i.test(iri) && !iri.startsWith(`${BASE}/`) && URL.canParse(iri))
+  return { photos: all.filter((iri) => iri.startsWith(`${BASE}/p/`)), pages: pages.map((address) => ({ address, site: new URL(address).hostname.replace(/^www\./, '') })) }
 }
 
 /** The person a source names, such as "Oma Jeanne" in "Oma Jeanne's card", for the filters. */
@@ -132,7 +255,9 @@ export function person(recipe: Recipe): string | undefined {
 
 const WORD = /\w/
 
-export function duration(minutes: number | undefined): string | undefined {
+/** How long a recipe takes, "1 h 15": its total time, or the preparing and the cooking together. */
+export function duration(recipe: Recipe): string | undefined {
+  const minutes = minutesOf(recipe.totalTime) ?? ((minutesOf(recipe.prepTime) ?? 0) + (minutesOf(recipe.cookTime) ?? 0))
   if (!minutes) return undefined
   const h = Math.floor(minutes / 60)
   const m = minutes % 60
@@ -160,15 +285,15 @@ export function line(ingredient: Ingredient, factor: number): string {
     ? ingredient.name.replace(/^([^,]*?)s\b/, '$1')
     : ingredient.name
   const parts = [scaled === undefined ? undefined : amount(scaled), ingredient.unit, name]
-  return parts.filter(Boolean).join(' ')
+  return parts.filter(Boolean).join(' ') + (ingredient.note ? `, ${ingredient.note}` : '')
 }
 
-export const ordered = <T extends { position: number }>(items: T[] | undefined): T[] =>
-  [...(items ?? [])].sort((a, b) => a.position - b.position)
+export const ordered = <T extends { position?: number }>(items: T[] | undefined): T[] =>
+  [...(items ?? [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
 
 /** The first lines of a recipe's card: "3 leeks", without how they are cut ("3 leeks, in rings"). */
 export function firstLines(recipe: Recipe, most = 4): string[] {
-  return ordered(recipe.ingredients).slice(0, most).map((i) => line({ ...i, name: i.name.split(',')[0].trim() || i.name }, 1))
+  return ordered(recipe.ingredients).slice(0, most).map((i) => line({ ...i, name: i.name.split(',')[0].trim() || i.name, note: undefined }, 1))
 }
 
 const PAPERS = ['peach', 'sage', 'butter', 'plum']
@@ -247,7 +372,7 @@ export function parseIngredient(text: string, position: number): Ingredient {
     unit = first
     rest = rest.slice(first.length).trim()
   }
-  return { name: rest || text.trim(), position, ...(number > 0 ? { amount: number } : {}), ...(unit ? { unit } : {}) }
+  return { ...nameAndNote(rest || text.trim()), position, ...(number > 0 ? { amount: number } : {}), ...(unit ? { unit } : {}) }
 }
 
 /** Reads an amount as a cook types it: "2", "1,5", "½" or "1½". Answers undefined for anything else. */
@@ -269,7 +394,7 @@ export function kindsUsed(recipes: Recipe[]): string[] {
 /** Three synthetic recipes for an empty cookbook, so a first look is not a blank page. */
 export const SAMPLES: Recipe[] = [
   {
-    name: 'Chicken and leek pie', servings: 6, minutes: 75, source: "Oma Jeanne's card", categories: ['Weeknight'],
+    name: 'Chicken and leek pie', servings: 6, totalTime: timeOf(75), source: "Oma Jeanne's card", categories: ['Weeknight'],
     ingredients: ['2 chicken legs', '3 leeks, in rings', '40 g butter', '40 g flour', '500 ml chicken stock',
       '½ lemon, zest and juice', '1 sheet puff pastry', '1 egg, to brush'].map((t, i) => parseIngredient(t, i + 1)),
     utensils: ['Large pot', 'Pie dish, 24 cm', 'Pastry brush'].map((name, i) => ({ name, position: i + 1 })),
@@ -283,17 +408,17 @@ export const SAMPLES: Recipe[] = [
     ].map((text, i) => ({ text, position: i + 1, ...(i === 3 ? { note: 'A little more lemon than you think.' } : {}) })),
   },
   {
-    name: 'Leek and potato soup', servings: 4, minutes: 40, source: 'Papa', categories: ['Soups'],
+    name: 'Leek and potato soup', servings: 4, totalTime: timeOf(40), source: 'Papa', categories: ['Soups'],
     ingredients: ['3 leeks, in rings', '500 g potatoes, in cubes', '30 g butter', '1 l vegetable stock', '100 ml cream']
       .map((t, i) => parseIngredient(t, i + 1)),
     steps: ['Soften the leeks in the butter, about 8 minutes.', 'Add the potatoes and the stock and simmer for 20 minutes.',
       'Blend until smooth, stir in the cream and season.'].map((text, i) => ({ text, position: i + 1 })),
   },
   {
-    name: 'Speculaas', servings: 30, minutes: 120, source: "Oma Jeanne's card", categories: ['Baking'],
+    name: 'Speculaas', servings: 30, totalTime: timeOf(120), source: "Oma Jeanne's card", categories: ['Baking'],
     ingredients: ['250 g flour', '150 g dark brown sugar', '125 g butter', '2 tbsp speculaas spices', '1 egg']
       .map((t, i) => parseIngredient(t, i + 1)),
     steps: ['Rub the butter into the flour, sugar and spices.', 'Knead in the egg, wrap the dough and rest it overnight.',
       'Roll out, press into the moulds and bake at 175 °C for 20 minutes.'].map((text, i) => ({ text, position: i + 1 })),
   },
-].map((r) => ({ ...r, dateCreated: new Date().toISOString() }))
+].map((r) => ({ ...r, createdAt: new Date().toISOString() }))

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, reactive, ref } from 'vue'
 import Icon from './Icon.vue'
+import { nameAndNote, timeOf } from './earlier'
 import { amount, kindsUsed, parseAmount, parseIngredient, type Cookbook } from './cookbook'
 
 const props = defineProps<{ book: Cookbook }>()
@@ -29,7 +30,7 @@ const saving = ref(false)
 const problem = ref('')
 
 const suggestions = computed(() =>
-  kindsUsed((props.book.rows.value ?? []).map((r) => r.data)).filter((k) => !kinds.value.includes(k)).slice(0, 6))
+  kindsUsed(props.book.rows.value.map((r) => r.data)).filter((k) => !kinds.value.includes(k)).slice(0, 6))
 
 onMounted(() => dialog.value?.showModal())
 const previews: string[] = []
@@ -134,7 +135,7 @@ function pasteIngredients(event: ClipboardEvent, row: IngredientRow) {
   event.preventDefault()
   const rows = lines.map((text) => {
     const parsed = parseIngredient(text, 0)
-    return { id: id(), amount: parsed.amount === undefined ? '' : amount(parsed.amount), unit: parsed.unit ?? '', name: parsed.name }
+    return { id: id(), amount: parsed.amount === undefined ? '' : amount(parsed.amount), unit: parsed.unit ?? '', name: [parsed.name, parsed.note].filter(Boolean).join(', ') }
   })
   const at = ingredients.value.indexOf(row)
   ingredients.value.splice(at, row.name || row.amount ? 0 : 1, ...rows)
@@ -185,24 +186,24 @@ async function save() {
     ])
     const listed = ingredients.value.filter((i) => i.name.trim())
     const tools = utensils.value.filter((u) => u.name.trim())
-    const row = props.book.recipes.insert({
+    const row = props.book.add({
       name: name.value.trim(),
       servings: servings.value,
-      ...(minutes.value ? { minutes: minutes.value } : {}),
+      ...(minutes.value ? { totalTime: timeOf(minutes.value) } : {}),
       ...(source.value.trim() ? { source: source.value.trim() } : {}),
       ...(kinds.value.length ? { categories: [...kinds.value] } : {}),
       ingredients: listed.map((i, at) => {
         const value = parseAmount(i.amount)
-        return { name: i.name.trim(), position: at + 1, ...(value ? { amount: value } : {}), ...(i.unit.trim() ? { unit: i.unit.trim() } : {}) }
+        return { ...nameAndNote(i.name.trim()), position: at + 1, ...(value ? { amount: value } : {}), ...(i.unit.trim() ? { unit: i.unit.trim() } : {}) }
       }),
       utensils: tools.map((u, at) => ({ name: u.name.trim(), position: at + 1 })),
       steps: kept.map((s, at) => ({
         text: s.text.trim(), position: at + 1,
-        ...(s.minutes ? { minutes: s.minutes } : {}),
+        ...(s.minutes ? { time: timeOf(s.minutes) } : {}),
         ...(stepImages[at] ? { image: stepImages[at] } : {}),
       })),
-      ...(image ? { image } : {}),
-      dateCreated: new Date().toISOString(),
+      ...(image ? { image: [image] } : {}),
+      createdAt: new Date().toISOString(),
     })
     emit('close')
     location.hash = `#/recipe/${encodeURIComponent(row.key)}`

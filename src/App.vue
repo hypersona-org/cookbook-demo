@@ -29,8 +29,8 @@ const connect = (el: unknown) => { if (el) (el as { session: unknown }).session 
 const selected = computed(() => {
   const key = /^#\/(?:recipe|cook)\/([^?]+)/.exec(route.value)?.[1]
   // A recipe added on this device is keyed by its address once it is stored; the key in the link keeps naming it here.
-  const now = key && book.value?.recipes.currentKey(decodeURIComponent(key))
-  return now && book.value?.rows.value?.find((row) => row.key === now)
+  const now = key && book.value?.currentKey(decodeURIComponent(key))
+  return now && book.value?.rows.value.find((row) => row.key === now)
 })
 const cooking = computed(() => route.value.startsWith('#/cook/'))
 const title = computed(() => {

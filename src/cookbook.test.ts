@@ -7,7 +7,7 @@ vi.hoisted(() => {
   Object.assign(globalThis, { location: { origin: 'https://cookbook.test' }, localStorage: storage })
 })
 
-const { SAMPLES, amount, firstLines, papers, parseIngredient, person } = await import('./cookbook')
+const { BASE, SAMPLES, amount, duration, firstLines, line, origins, papers, parseIngredient, person } = await import('./cookbook')
 
 describe('person', () => {
   const of = (source: string) => person({ source } as Parameters<typeof person>[0])
@@ -27,7 +27,7 @@ describe('parseIngredient', () => {
   it('reads an amount, a fraction and a unit', () => {
     expect(parseIngredient('40 g butter', 1)).toEqual({ name: 'butter', position: 1, amount: 40, unit: 'g' })
     expect(parseIngredient('1½ cups milk', 2)).toEqual({ name: 'milk', position: 2, amount: 1.5, unit: 'cups' })
-    expect(parseIngredient('½ lemon, zest and juice', 3)).toEqual({ name: 'lemon, zest and juice', position: 3, amount: 0.5 })
+    expect(parseIngredient('½ lemon, zest and juice', 3)).toEqual({ name: 'lemon', note: 'zest and juice', position: 3, amount: 0.5 })
     expect(parseIngredient('2,5 dl cream', 4)).toEqual({ name: 'cream', position: 4, amount: 2.5, unit: 'dl' })
   })
   it('keeps the text as the name when nothing else is left', () => {
@@ -40,6 +40,23 @@ describe('amount', () => {
   it('writes the closest kitchen fraction', () => {
     expect(amount(0.5)).toBe('½')
     expect(amount(2)).toBe('2')
+  })
+})
+
+describe('what a recipe of another app may leave out or add', () => {
+  it('takes the time of preparing and cooking when it names no total', () => {
+    expect(duration({ name: 'Stew', totalTime: 'PT75M' })).toBe('1 h 15')
+    expect(duration({ name: 'Stew', prepTime: 'PT20M', cookTime: 'PT1H' })).toBe('1 h 20')
+    expect(duration({ name: 'Stew' })).toBeUndefined()
+  })
+  it('writes how an ingredient is prepared after its name', () => {
+    expect(line({ name: 'leeks', note: 'in rings', amount: 3, position: 1 }, 2)).toBe('6 leeks, in rings')
+  })
+  it('tells the photo of the card from a page the recipe was taken from', () => {
+    const card = `${BASE}/p/1/r/2`
+    expect(origins({ name: 'Stew', basedOn: [card, 'https://www.stews.example/best', 'urn:isbn:123', 'javascript:alert(1)'] }))
+      .toEqual({ photos: [card], pages: [{ address: 'https://www.stews.example/best', site: 'stews.example' }] })
+    expect(origins({ name: 'Stew' })).toEqual({ photos: [], pages: [] })
   })
 })
 

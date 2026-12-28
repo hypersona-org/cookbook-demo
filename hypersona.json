@@ -10,8 +10,11 @@
     "icon": "recipes",
     "files": ["shape/recipes.ttl"]
   },
+  "dependencies": {
+    "food": { "package": "https://shapehub.org/hypersona/food", "version": "^1.0.0" }
+  },
   "generate": {
     "folder": "src",
-    "kinds": { "recipe": "recipes/Recipe" }
+    "kinds": { "recipe": "food/Recipe", "cookbookRecipe": "recipes/Recipe" }
   }
 }

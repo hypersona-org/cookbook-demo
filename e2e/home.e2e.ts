@@ -35,3 +35,48 @@ test('on a phone the card is small and shows the letter, and the row says its na
   await pie.tap()
   await expect(page).toHaveURL(/#\/recipe\/0$/)
 })
+
+const notice = (page: Page) => page.locator('.shared')
+const next = (page: Page) => page.evaluate(() => dispatchEvent(new Event('next')))
+
+for (const [screen, use] of [
+  ['a phone', {}],
+  ['a wide window', { viewport: { width: 1280, height: 800 }, isMobile: false }],
+] as const) {
+  test.describe(`recipes from before, on ${screen}`, () => {
+    test.use(use)
+
+    test('nothing is asked once the shared recipes are all there are', async ({ page }) => {
+      await expect(card(page, 'Waterzooi')).toBeVisible()
+      await expect(notice(page)).toHaveCount(0)
+    })
+
+    test('it asks for the shared kind, and nobody adds a recipe before that', async ({ page }) => {
+      await page.goto('/e2e/home.html?access=ask&movable=3')
+      await expect(notice(page).getByRole('heading')).toHaveText('Allow Cookbook to save recipes the new way')
+      await expect(card(page, 'Waterzooi')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Add a recipe' })).toHaveCount(0)
+      await notice(page).getByRole('button', { name: 'Continue' }).click()
+      await expect(notice(page).getByRole('alert')).toContainText('Try again when you’re online')
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    })
+
+    test('it moves the recipes, says when it stopped, and goes on', async ({ page }) => {
+      await page.goto('/e2e/home.html?movable=3')
+      await notice(page).getByRole('button', { name: 'Move 3 recipes' }).click()
+      await expect(notice(page)).toHaveText('Moving your recipes: 0 of 3. Keep this page open.')
+      await next(page)
+      await expect(notice(page).getByRole('alert')).toContainText('2 recipes still to move. Nothing is lost.')
+      await notice(page).getByRole('button', { name: 'Try again' }).click()
+      await next(page)
+      await expect(notice(page)).toHaveCount(0)
+    })
+
+    test('it can wait', async ({ page }) => {
+      await page.goto('/e2e/home.html?movable=1')
+      await expect(notice(page).getByRole('heading')).toHaveText('Move 1 recipe to the shared kind')
+      await notice(page).getByRole('button', { name: 'Not now' }).click()
+      await expect(notice(page)).toHaveCount(0)
+    })
+  })
+}
