@@ -53,11 +53,11 @@ test('a recipe moves when it is stored, settled and holds nothing the copy would
 describe('moving', () => {
   const rows: EarlierRow[] = ['a', 'b', 'c'].map((key) => ({ key, resource: `https://a.example/${key}`, data: { ...pie, name: key } }))
   /** Notes what happens, in order. Storing the copy of `fails` goes wrong. */
-  const recorder = (fails?: string) => {
+  const recorder = (fails?: string, exists = async (_address: string) => true) => {
     const did: string[] = []
     const names: string[] = []
     return {
-      did, names,
+      did, names, exists,
       copy: async (recipe: Recipe, once: string) => {
         names.push(once)
         if (recipe.name === fails) throw new Error('away')
@@ -73,6 +73,20 @@ describe('moving', () => {
     const move = recorder()
     await moveAll(rows.slice(0, 2), move)
     expect(move.did).toEqual(['copy a', 'stored https://a.example/new-a', 'delete a', 'copy b', 'stored https://a.example/new-b', 'delete b'])
+  })
+  test('copies anew when an earlier try stored the copy and the person deleted it since', async () => {
+    const move = recorder(undefined, async () => move.names.length > 1)
+    await moveAll(rows.slice(0, 1), move)
+    expect(move.did).toEqual(['copy a', 'copy a', 'stored https://a.example/new-a', 'delete a'])
+    expect(move.names[1]).not.toBe(move.names[0])
+  })
+  test('deletes nothing while no copy can be read', async () => {
+    const move = recorder(undefined, async () => false)
+    await expect(moveAll(rows, move)).rejects.toThrow('the recipe stays')
+    expect(move.did).toEqual(['copy a', 'copy a'])
+    const away = recorder(undefined, () => Promise.reject(new Error('offline')))
+    await expect(moveAll(rows, away)).rejects.toThrow('offline')
+    expect(away.did).toEqual(['copy a'])
   })
   test('stops at the first copy that fails, and deletes nothing more', async () => {
     const move = recorder('b')

@@ -50,11 +50,16 @@ export interface EarlierRow { key: string, resource?: string, data: CookbookReci
  * kind (`rest`), stays as it is: the copy would not have it. So does one the server refused to change or delete.
  */
 export const canMove = (row: EarlierRow, status: string) =>
-  row.resource !== undefined && status === 'synced' && Object.keys(row.rest ?? {}).length === 0
+  row.resource !== undefined && status === 'synced' && !holdsMore(row)
+
+/** Whether a recipe holds something outside the kind, which its copy would lose. */
+export const holdsMore = (row: EarlierRow) => Object.keys(row.rest ?? {}).length > 0
 
 export interface Move {
-  /** Stores the copy and answers its address. The same `once` never stores a second copy. */
+  /** Stores the copy and answers its address. The same `once` answers the first address again, also when that copy was deleted since. */
   copy(recipe: Recipe, once: string): Promise<string>
+  /** Whether Hypersona has a recipe at this address now. */
+  exists(address: string): Promise<boolean>
   /** Called when the copy is stored, before the earlier recipe goes. */
   copied(address: string, recipe: Recipe): void
   /** Deletes the earlier recipe. */
@@ -62,13 +67,18 @@ export interface Move {
 }
 
 /**
- * Moves recipes one by one: each is deleted only once its copy is stored. It stops at the first copy that fails, and
+ * Moves recipes one by one: each is deleted only once its copy was read back. It stops at the first copy that fails, and
  * what did not move yet is as it was. Trying again goes on from there.
  */
 export async function moveAll(rows: EarlierRow[], move: Move): Promise<void> {
   for (const row of rows) {
     const recipe = asShared(row.data)
-    const address = await move.copy(recipe, await once(row.resource!, recipe))
+    let address = await move.copy(recipe, await once(row.resource!, recipe))
+    if (!await move.exists(address)) {
+      // Stored by an earlier try and deleted since, so this is the only one left: copy it anew.
+      address = await move.copy(recipe, `move-${crypto.randomUUID()}`)
+      if (!await move.exists(address)) throw new Error('The copy cannot be read, so the recipe stays.')
+    }
     move.copied(address, recipe)
     move.remove(row.key)
   }

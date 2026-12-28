@@ -7,6 +7,7 @@ const props = defineProps<{ book: Cookbook }>()
 const later = ref(false)
 const problem = ref('')
 const count = computed(() => props.book.movable.value)
+const staying = computed(() => props.book.staying.value)
 const recipes = (n: number) => `${n} recipe${n === 1 ? '' : 's'}`
 const moving = computed(() => props.book.moving.value)
 const running = computed(() => moving.value !== undefined && !moving.value.stopped)
@@ -37,7 +38,8 @@ const ask = async () => {
     <div>
       <h2 id="shared-title">{{ moving?.stopped ? 'Not every recipe moved' : `Move ${recipes(count)} to the shared kind` }}</h2>
       <p v-if="moving?.stopped" role="alert">{{ recipes(count) }} still to move. Nothing is lost. Try again when you’re online.</p>
-      <p v-else>Then other apps you allow can use {{ count === 1 ? 'it' : 'them' }} too. Cookbook deletes an old recipe only after its copy is saved.</p>
+      <p v-else>Then other apps you allow can use {{ count === 1 ? 'it' : 'them' }} too. Cookbook deletes an old recipe only after its copy is saved. A recipe you shared with someone has to be shared again.</p>
+      <p v-if="staying">{{ recipes(staying) }} {{ staying === 1 ? 'stays' : 'stay' }} as {{ staying === 1 ? 'it is' : 'they are' }}: another app added something that the copy would lose.</p>
     </div>
     <div class="choices">
       <button class="link" type="button" @click="later = true">Not now</button>

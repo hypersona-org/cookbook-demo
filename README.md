@@ -39,9 +39,9 @@ Recipes are the `Recipe` of `food`, a package that comes with Hypersona: its nam
 Until version 1.2 the cookbook saved recipes in a kind of its own, `recipes`. It still shows those, and saves none.
 
 - A connection from before does not give the shared kind yet. The home page asks for it once and says why, and nobody can add a recipe until it is allowed. The recipes that are there stay readable.
-- After that the home page offers to move the earlier recipes. Each one is copied to the shared kind first, and deleted only when its copy is stored. When a copy fails the move stops, and trying again goes on from there without a second copy.
-- A moved recipe has a new address. A link to the old one, kept in another app, no longer opens it.
-- A recipe that holds something another app added outside the kind stays where it is, because its copy would not have it.
+- After that the home page offers to move the earlier recipes. Each one is copied to the shared kind first, and deleted only when its copy was read back. When a copy fails the move stops, and trying again goes on from there without a second copy.
+- A moved recipe has a new address. A link to the old one, kept in another app, no longer opens it, and a recipe shared with someone has to be shared again. The notice says so.
+- A recipe that holds something another app added outside the kind stays where it is, because its copy would not have it. The notice says how many stay. An `@id` that an assistant gave an ingredient or a step counts as such a thing.
 
 `src/earlier.ts` holds the move, and `src/cookbookRecipe.ts` the generated type of the earlier kind. The rest of this section is about that `recipes` package, which this repository still owns.
 

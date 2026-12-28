@@ -4,7 +4,7 @@ import { LwsError, OAuthError, OAuthSession, bearerFetch, createClient, kindOf, 
 import { openSync, type Row, type Synced } from '@hypersona-org/sdk/sync'
 import { shallowRef, type ShallowRef } from 'vue'
 import { recipeShape as cookbookShape } from './cookbookRecipe' // generated, see README
-import { asShared, canMove, minutesOf, moveAll, nameAndNote, timeOf } from './earlier'
+import { asShared, canMove, holdsMore, minutesOf, moveAll, nameAndNote, timeOf } from './earlier'
 import { recipeShape, type Ingredient, type Recipe, type Step } from './recipe' // generated, see README
 
 export type { Ingredient, Recipe, Step }
@@ -51,6 +51,8 @@ export interface Cookbook {
   access: ShallowRef<Access>
   /** How many recipes of the earlier kind can move. */
   movable: ShallowRef<number>
+  /** How many stay as they are, because another app added something to them that a copy would lose. */
+  staying: ShallowRef<number>
   moving: ShallowRef<Moving | undefined>
   add(recipe: Recipe): Row<Recipe>
   remove(key: string): void
@@ -105,6 +107,7 @@ export async function open(onLost: () => void, say: (note: string) => void): Pro
   const rows = shallowRef<Row<Recipe>[]>([])
   const pending = shallowRef(0)
   const movable = shallowRef(0)
+  const staying = shallowRef(0)
   const moving = shallowRef<Moving>()
   const access = shallowRef<Access>('unknown')
   const mine = () => earlier.rows.toArray.filter((row) => canMove(row, earlier.status(row.key)))
@@ -115,6 +118,7 @@ export async function open(onLost: () => void, say: (note: string) => void): Pro
       .sort((a, b) => a.data.name.localeCompare(b.data.name))
     pending.value = earlier.pending() + (shared?.pending() ?? 0)
     movable.value = mine().length
+    staying.value = earlier.rows.toArray.filter(holdsMore).length
   }
   const watch = (sync: { rows: { subscribeChanges(listener: () => void): unknown }, onStatus(listener: () => void): unknown, ready: Promise<void> }) => {
     sync.rows.subscribeChanges(refresh)
@@ -150,6 +154,7 @@ export async function open(onLost: () => void, say: (note: string) => void): Pro
     pending,
     access,
     movable,
+    staying,
     moving,
     add(recipe) {
       if (!shared) throw new Error('Allow Cookbook to add recipes first.')
@@ -167,13 +172,20 @@ export async function open(onLost: () => void, say: (note: string) => void): Pro
       location.assign((await session.start()).href)
     },
     async move() {
-      const all = mine()
-      if (!shared || all.length === 0 || (moving.value && !moving.value.stopped)) return
-      moving.value = { done: 0, of: all.length }
+      if (!shared || (moving.value && !moving.value.stopped)) return
+      moving.value = { done: 0, of: mine().length }
       try {
+        // This device's copy can be days old: what another app changed or added since is read first.
+        await earlier.refresh()
+        const all = mine()
+        moving.value = { done: 0, of: all.length }
         const kept = await client.shape(recipeShape, { container: 'Shared recipes' })
         await moveAll(all, {
           copy: async (recipe, once) => (await kept.create(recipe, { idempotencyKey: once })).resource,
+          exists: (address) => kept.read(address).then(() => true, (error: unknown) => {
+            if (error instanceof LwsError && (error.status === 404 || error.status === 410)) return false
+            throw error
+          }),
           copied: (address, recipe) => {
             landed.set(address, { key: address, resource: address, data: recipe })
             moving.value = { done: moving.value!.done + 1, of: all.length }

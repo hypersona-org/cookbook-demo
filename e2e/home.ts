@@ -23,6 +23,7 @@ const book = {
   pending: ref(0),
   access: ref<Access>(asked.get('access') as Access ?? 'given'),
   movable,
+  staying: ref(Number(asked.get('staying') ?? 0)),
   moving,
   ask: () => Promise.reject(new Error('away')),
   // The first try stops after one recipe, the second goes on to the end. Each step waits for the test's click on it.

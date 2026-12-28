@@ -73,7 +73,9 @@ for (const [screen, use] of [
     })
 
     test('it can wait', async ({ page }) => {
-      await page.goto('/e2e/home.html?movable=1')
+      await page.goto('/e2e/home.html?movable=1&staying=2')
+      await expect(notice(page)).toContainText('has to be shared again')
+      await expect(notice(page)).toContainText('2 recipes stay as they are')
       await expect(notice(page).getByRole('heading')).toHaveText('Move 1 recipe to the shared kind')
       await notice(page).getByRole('button', { name: 'Not now' }).click()
       await expect(notice(page)).toHaveCount(0)
