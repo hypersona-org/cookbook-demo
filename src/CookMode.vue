@@ -8,11 +8,11 @@ const props = defineProps<{ book: Cookbook, row: Row<Recipe> }>()
 const recipe = computed(() => props.row.data)
 const steps = computed(() => ordered(recipe.value.steps))
 const asked = Number(new URLSearchParams(location.hash.split('?')[1]).get('serves'))
-const servings = ref(asked > 0 ? asked : recipe.value.servings)
+const servings = ref(asked > 0 ? asked : recipe.value.servings ?? 0)
 const at = ref(0)
 const step = computed(() => steps.value[at.value])
 const needed = computed(() => (step.value ? ingredientsOf(step.value, ordered(recipe.value.ingredients)) : []))
-const factor = computed(() => servings.value / recipe.value.servings)
+const factor = computed(() => (recipe.value.servings ? servings.value / recipe.value.servings : 1))
 
 // The screen stays on while the person cooks, where the browser allows it.
 let lock: WakeLockSentinel | undefined
@@ -48,13 +48,13 @@ onUnmounted(() => removeEventListener('keydown', onKey))
         <span>Step {{ at + 1 }} of {{ steps.length }}</span>
       </div>
       <div class="progress" aria-hidden="true"><span v-for="(s, i) in steps" :key="s.position" :class="{ on: i <= at }"></span></div>
-      <Photo v-if="step.image || recipe.image" :key="step.image ?? recipe.image" :book="book" :iri="step.image ?? recipe.image" :alt="step.image ? `How step ${at + 1} looks` : recipe.name" />
+      <Photo v-if="step.image || recipe.image?.length" :key="step.image ?? recipe.image?.[0]" :book="book" :iri="step.image ?? recipe.image?.[0]" :alt="step.image ? `How step ${at + 1} looks` : recipe.name" />
       <span class="byline">{{ recipe.name }}</span>
       <p class="say" aria-live="polite">{{ step.text }}</p>
       <section v-if="needed.length" class="box">
         <header>
           <span>For this step</span>
-          <span class="stepper" style="color: var(--fg); font-size: 14px">
+          <span v-if="recipe.servings" class="stepper" style="color: var(--fg); font-size: 14px">
             <button class="round" type="button" aria-label="Fewer servings" :disabled="servings <= 1" @click="servings--">−</button>
             Serves {{ servings }}
             <button class="round" type="button" aria-label="More servings" @click="servings++">+</button>
@@ -64,7 +64,7 @@ onUnmounted(() => removeEventListener('keydown', onKey))
       </section>
       <section v-if="at === 0 && recipe.utensils?.length" class="box">
         <header><span>Have ready</span></header>
-        <ul><li v-for="u in ordered(recipe.utensils)" :key="u.position">{{ u.name }}</li></ul>
+        <ul><li v-for="u in ordered(recipe.utensils)" :key="u.name">{{ u.name }}</li></ul>
       </section>
       <p v-if="step.note" class="note" style="margin: 0">{{ step.note }}</p>
       <div class="grow"></div>

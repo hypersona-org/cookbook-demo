@@ -1,0 +1,10 @@
+{
+  "lockVersion": 1,
+  "dependencies": {
+    "food": {
+      "package": "https://shapehub.org/hypersona/food",
+      "version": "^1.0.0",
+      "resolved": "https://shapehub.org/hypersona/food@1.0.0"
+    }
+  }
+}

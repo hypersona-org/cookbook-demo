@@ -7,56 +7,80 @@ export interface Ingredient {
   name: string
   amount?: number
   unit?: string
-  position: number
-}
-
-export interface Tool {
-  name: string
+  note?: string
+  item?: string
   position: number
 }
 
 export interface Step {
   text: string
   position: number
-  minutes?: number
+  time?: string
   note?: string
   image?: string
+}
+
+export interface Utensil {
+  name: string
+  position?: number
+}
+
+export interface Nutrition {
+  servingSize?: string
+  calories?: number
+  fat?: number
+  saturatedFat?: number
+  carbohydrates?: number
+  sugar?: number
+  fiber?: number
+  protein?: number
+  sodium?: number
 }
 
 export interface Recipe {
   name: string
   description?: string
-  servings: number
-  minutes?: number
+  servings?: number
+  totalTime?: string
+  prepTime?: string
+  cookTime?: string
   ingredients?: Ingredient[]
-  utensils?: Tool[]
   steps?: Step[]
+  utensils?: Utensil[]
   categories?: string[]
+  cuisines?: string[]
+  tags?: string[]
+  nutrition?: Nutrition
   source?: string
-  image?: string
-  card?: string
+  basedOn?: string[]
+  image?: string[]
   notes?: string[]
-  dateCreated?: string
+  createdAt?: string
 }
 
 export const recipeShape: ShapeBinding<Recipe> = {
-  package: { slug: "recipes", version: "1.1.0" },
+  package: { slug: "food", version: "1.0.0" },
   name: "Recipe",
-  iri: "https://app.hypersona.org/shapes/laurens/recipes@1.1.0#Recipe",
+  iri: "https://shapehub.org/hypersona/food@1.0.0#Recipe",
   targetClass: "https://schema.org/Recipe",
   properties: {
     name: {"iri":"https://schema.org/name","kind":"string","required":true,"minLength":1},
     description: {"iri":"https://schema.org/description","kind":"string","required":false},
-    servings: {"iri":"https://schema.org/recipeYield","kind":"integer","required":true},
-    minutes: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#minutes","kind":"integer","required":false},
-    ingredients: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#ingredient","kind":"node","required":false,"many":true,"properties":{"name":{"iri":"https://schema.org/name","kind":"string","required":true},"amount":{"iri":"https://app.hypersona.org/shapes/laurens/recipes#amount","kind":"number","required":false},"unit":{"iri":"https://app.hypersona.org/shapes/laurens/recipes#unit","kind":"string","required":false},"position":{"iri":"https://schema.org/position","kind":"integer","required":true}},"node":{"name":"Ingredient","targetClass":"https://app.hypersona.org/shapes/laurens/recipes#Ingredient"}},
-    utensils: {"iri":"https://schema.org/tool","kind":"node","required":false,"many":true,"properties":{"name":{"iri":"https://schema.org/name","kind":"string","required":true},"position":{"iri":"https://schema.org/position","kind":"integer","required":true}},"node":{"name":"Tool","targetClass":"https://schema.org/HowToTool"}},
-    steps: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#step","kind":"node","required":false,"many":true,"properties":{"text":{"iri":"https://schema.org/text","kind":"string","required":true},"position":{"iri":"https://schema.org/position","kind":"integer","required":true},"minutes":{"iri":"https://app.hypersona.org/shapes/laurens/recipes#minutes","kind":"integer","required":false},"note":{"iri":"https://app.hypersona.org/shapes/laurens/recipes#note","kind":"string","required":false},"image":{"iri":"https://schema.org/image","kind":"iri","required":false}},"node":{"name":"Step","targetClass":"https://schema.org/HowToStep"}},
+    servings: {"iri":"https://schema.org/recipeYield","kind":"integer","required":false},
+    totalTime: {"iri":"https://schema.org/totalTime","kind":"string","required":false},
+    prepTime: {"iri":"https://schema.org/prepTime","kind":"string","required":false},
+    cookTime: {"iri":"https://schema.org/cookTime","kind":"string","required":false},
+    ingredients: {"iri":"https://schema.org/recipeIngredient","kind":"node","required":false,"many":true,"properties":{"name":{"iri":"https://schema.org/name","kind":"string","required":true,"minLength":1},"amount":{"iri":"https://schema.org/value","kind":"number","required":false},"unit":{"iri":"https://schema.org/unitText","kind":"string","required":false},"note":{"iri":"https://schema.org/description","kind":"string","required":false},"item":{"iri":"https://hypersona.org/ns/food#item","kind":"iri","required":false},"position":{"iri":"https://schema.org/position","kind":"integer","required":true}},"node":{"name":"Ingredient","targetClass":"https://schema.org/PropertyValue"}},
+    steps: {"iri":"https://schema.org/recipeInstructions","kind":"node","required":false,"many":true,"properties":{"text":{"iri":"https://schema.org/text","kind":"string","required":true,"minLength":1},"position":{"iri":"https://schema.org/position","kind":"integer","required":true},"time":{"iri":"https://schema.org/timeRequired","kind":"string","required":false},"note":{"iri":"https://schema.org/description","kind":"string","required":false},"image":{"iri":"https://schema.org/image","kind":"iri","required":false}},"node":{"name":"Step","targetClass":"https://schema.org/HowToStep"}},
+    utensils: {"iri":"https://schema.org/tool","kind":"node","required":false,"many":true,"properties":{"name":{"iri":"https://schema.org/name","kind":"string","required":true,"minLength":1},"position":{"iri":"https://schema.org/position","kind":"integer","required":false}},"node":{"name":"Utensil","targetClass":"https://schema.org/HowToTool"}},
     categories: {"iri":"https://schema.org/recipeCategory","kind":"string","required":false,"many":true},
-    source: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#source","kind":"string","required":false},
-    image: {"iri":"https://schema.org/image","kind":"iri","required":false},
-    card: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#card","kind":"iri","required":false},
-    notes: {"iri":"https://app.hypersona.org/shapes/laurens/recipes#note","kind":"string","required":false,"many":true},
-    dateCreated: {"iri":"https://schema.org/dateCreated","kind":"dateTime","required":false},
+    cuisines: {"iri":"https://schema.org/recipeCuisine","kind":"string","required":false,"many":true},
+    tags: {"iri":"https://schema.org/keywords","kind":"string","required":false,"many":true},
+    nutrition: {"iri":"https://schema.org/nutrition","kind":"node","required":false,"properties":{"servingSize":{"iri":"https://schema.org/servingSize","kind":"string","required":false},"calories":{"iri":"https://schema.org/calories","kind":"number","required":false},"fat":{"iri":"https://schema.org/fatContent","kind":"number","required":false},"saturatedFat":{"iri":"https://schema.org/saturatedFatContent","kind":"number","required":false},"carbohydrates":{"iri":"https://schema.org/carbohydrateContent","kind":"number","required":false},"sugar":{"iri":"https://schema.org/sugarContent","kind":"number","required":false},"fiber":{"iri":"https://schema.org/fiberContent","kind":"number","required":false},"protein":{"iri":"https://schema.org/proteinContent","kind":"number","required":false},"sodium":{"iri":"https://schema.org/sodiumContent","kind":"number","required":false}},"node":{"name":"Nutrition","targetClass":"https://schema.org/NutritionInformation"}},
+    source: {"iri":"https://schema.org/citation","kind":"string","required":false},
+    basedOn: {"iri":"https://schema.org/isBasedOn","kind":"iri","required":false,"many":true},
+    image: {"iri":"https://schema.org/image","kind":"iri","required":false,"many":true},
+    notes: {"iri":"https://hypersona.org/ns/food#note","kind":"string","required":false,"many":true},
+    createdAt: {"iri":"https://schema.org/dateCreated","kind":"dateTime","required":false},
   },
 }

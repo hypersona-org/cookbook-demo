@@ -271,3 +271,11 @@ textarea.fill { padding: 11px 14px; resize: none; line-height: 1.45; min-height:
 @media (min-width: 601px) {
   .card .short, .phone-add { display: none; }
 }
+
+/* The shared Recipe kind: allow it, then move */
+.shared { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.shared > div:first-child { flex: 1 1 320px; }
+.shared p { margin: 4px 0 0; color: var(--muted); max-width: 64ch; }
+.shared > p { margin: 0; }
+.shared h2 { font-size: 19px; }
+.shared .choices { display: flex; gap: 18px; align-items: center; }
