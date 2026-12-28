@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/hypersona-org/cookbook-demo/compare/v1.2.1...v1.3.0) (2026-12-28)
+
+
+### Features
+
+* save recipes as the shared Recipe kind, and move the earlier ones ([#57](https://github.com/hypersona-org/cookbook-demo/issues/57)) ([8a615fe](https://github.com/hypersona-org/cookbook-demo/commit/8a615feba6f6b966776f397f57b0b246f15ba0c0))
+
 ## [1.2.1](https://github.com/hypersona-org/cookbook-demo/compare/v1.2.0...v1.2.1) (2026-12-26)
 
 
