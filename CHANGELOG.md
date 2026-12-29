@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/hypersona-org/cookbook-demo/compare/v1.3.0...v1.3.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** move to @hypersona-org/sdk 0.18.1, so a save moves a document to the version it was written for ([#59](https://github.com/hypersona-org/cookbook-demo/issues/59)) ([48b018b](https://github.com/hypersona-org/cookbook-demo/commit/48b018b71e2efb1eb94542d1fb6f1efa706fe5cb))
+
 ## [1.3.0](https://github.com/hypersona-org/cookbook-demo/compare/v1.2.1...v1.3.0) (2026-12-28)
 
 
