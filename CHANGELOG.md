@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.2](https://github.com/hypersona-org/cookbook-demo/compare/v1.3.1...v1.3.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** move to @hypersona-org/sdk 0.18.2, so connecting again works the first time ([#61](https://github.com/hypersona-org/cookbook-demo/issues/61)) ([a426a2b](https://github.com/hypersona-org/cookbook-demo/commit/a426a2b4e42d22d69f99530ad730003876a105f0))
+
 ## [1.3.1](https://github.com/hypersona-org/cookbook-demo/compare/v1.3.0...v1.3.1) (2026-12-29)
 
 
