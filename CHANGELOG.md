@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.3](https://github.com/hypersona-org/cookbook-demo/compare/v1.3.2...v1.3.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* take SDK 0.21.0 (HYP-166) ([#65](https://github.com/hypersona-org/cookbook-demo/issues/65)) ([bd6e062](https://github.com/hypersona-org/cookbook-demo/commit/bd6e062e79531d8e92869846f19a89b2ac884f62))
+
 ## [1.3.2](https://github.com/hypersona-org/cookbook-demo/compare/v1.3.1...v1.3.2) (2026-12-30)
 
 
