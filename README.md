@@ -17,7 +17,7 @@ It runs at https://hypersona-org.github.io/cookbook-demo/ against the production
 
 ## Run it
 
-You need Node 22 or later and an account on [app.hypersona.org](https://app.hypersona.org).
+You need Node 22.12 or later and an account on [app.hypersona.org](https://app.hypersona.org).
 
 1. `git clone https://github.com/hypersona-org/cookbook-demo && cd cookbook-demo && npm install`
 2. Register the app in the Developer area at `https://app.hypersona.org/admin/developer`: **Register an app**, **Hypersona hosts the client ID document**, redirect URI `http://localhost:5173/`.
